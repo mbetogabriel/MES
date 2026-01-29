@@ -3,15 +3,26 @@ import { useApp } from "@/context/AppContext";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PV_PRODUCTS } from "@/context/AppContext";
-import { AlertCircle, Play, Pause, CheckCircle2, Clock } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { PV_PRODUCTS, ASSEMBLERS } from "@/context/AppContext";
+import { Play, Pause, CheckCircle2, Clock, Camera, X } from "lucide-react";
 
 export default function Montador() {
   const { assemblySession, startAssemblySession, completeAssemblyStep, updateAssemblyTask } = useApp();
   const [pvInput, setPvInput] = useState("");
+  const [selectedAssembler, setSelectedAssembler] = useState("");
   const [invalidPV, setInvalidPV] = useState(false);
   const [stepTimers, setStepTimers] = useState<Record<number, number>>({});
   const [paused, setPaused] = useState(false);
+  const [showPhotoModal, setShowPhotoModal] = useState(false);
+  const [photoDescription, setPhotoDescription] = useState("");
+  const [photoFile, setPhotoFile] = useState<string | null>(null);
 
   // Timer effect
   useEffect(() => {
@@ -28,11 +39,16 @@ export default function Montador() {
   }, [assemblySession, paused]);
 
   const handleValidatePV = () => {
+    if (!selectedAssembler) {
+      alert("Por favor, selecione um montador");
+      return;
+    }
     if (PV_PRODUCTS[pvInput]) {
       const productName = PV_PRODUCTS[pvInput];
       startAssemblySession(pvInput, productName);
       setPvInput("");
       setInvalidPV(false);
+      setSelectedAssembler("");
     } else {
       setInvalidPV(true);
     }
@@ -44,86 +60,121 @@ export default function Montador() {
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
 
+  const handlePhotoCapture = () => {
+    if (photoDescription && photoFile) {
+      // Mark the photo task as completed
+      updateAssemblyTask(assemblySession.currentStep, "task-3", "completed");
+      setShowPhotoModal(false);
+      setPhotoDescription("");
+      setPhotoFile(null);
+    }
+  };
+
   if (!assemblySession) {
     return (
       <div className="min-h-full bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-3xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-2">
               Interface do Montador
             </h1>
             <p className="text-muted-foreground">
-              Inicie uma nova sessão de montagem informando o PV
+              Inicie uma nova sessão de montagem selecionando o montador e o painel
             </p>
           </div>
 
           <Card className="p-8 bg-white">
-            <div className="text-center mb-8">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <AlertCircle className="text-blue-600" size={32} />
-              </div>
-              <h2 className="text-2xl font-bold text-foreground mb-2">
-                Iniciar Montagem
-              </h2>
-              <p className="text-muted-foreground">
-                Insira o código PV (Processo de Verificação) para iniciar
-              </p>
-            </div>
-
-            <div className="space-y-4">
+            <div className="space-y-6">
+              {/* Assembler Selection */}
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  Código PV
+                  Selecione o Montador *
                 </label>
-                <Input
-                  placeholder="Ex: PV-2023-00123"
-                  value={pvInput}
-                  onChange={(e) => {
-                    setPvInput(e.target.value.toUpperCase());
-                    setInvalidPV(false);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      handleValidatePV();
-                    }
-                  }}
-                  autoFocus
-                  className={invalidPV ? "border-red-500" : ""}
-                />
-                {invalidPV && (
-                  <p className="text-red-600 text-sm mt-2">
-                    PV inválido. Verifique e tente novamente.
-                  </p>
-                )}
+                <select
+                  value={selectedAssembler}
+                  onChange={(e) => setSelectedAssembler(e.target.value)}
+                  className="w-full px-4 py-2 border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">-- Escolha um montador --</option>
+                  {ASSEMBLERS.map((assembler) => (
+                    <option key={assembler} value={assembler}>
+                      {assembler}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              <Button
-                onClick={handleValidatePV}
-                disabled={!pvInput}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 text-lg font-semibold"
-              >
-                Iniciar Montagem
-              </Button>
-
-              <div className="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <p className="text-sm font-medium text-blue-900 mb-2">
-                  PVs Disponíveis para Teste:
+              {/* Panel/PV Selection */}
+              <div className="border-t border-border pt-6">
+                <p className="text-sm font-medium text-foreground mb-4">
+                  Escolha um Painel ou Insira o PV
                 </p>
-                <div className="grid grid-cols-1 gap-2">
+
+                {/* Quick Panel Selection */}
+                <div className="grid grid-cols-1 gap-2 mb-4">
                   {Object.entries(PV_PRODUCTS).map(([pv, product]) => (
-                    <div
+                    <button
                       key={pv}
-                      className="text-xs text-blue-800 p-2 bg-blue-100 rounded cursor-pointer hover:bg-blue-200 transition"
                       onClick={() => {
                         setPvInput(pv);
                         setInvalidPV(false);
                       }}
+                      className={`text-left p-3 rounded-lg border-2 transition ${
+                        pvInput === pv
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 hover:border-blue-300 bg-white"
+                      }`}
                     >
-                      <span className="font-semibold">{pv}</span> - {product}
-                    </div>
+                      <span className="font-semibold text-sm text-foreground">{pv}</span>
+                      <p className="text-sm text-muted-foreground">{product}</p>
+                    </button>
                   ))}
                 </div>
+
+                {/* Or Manual PV Entry */}
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-border"></div>
+                  </div>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="px-2 bg-white text-muted-foreground">OU</span>
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    Código PV
+                  </label>
+                  <Input
+                    placeholder="Ex: PV-2023-00123"
+                    value={pvInput}
+                    onChange={(e) => {
+                      setPvInput(e.target.value.toUpperCase());
+                      setInvalidPV(false);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        handleValidatePV();
+                      }
+                    }}
+                    className={invalidPV ? "border-red-500" : ""}
+                  />
+                  {invalidPV && (
+                    <p className="text-red-600 text-sm mt-2">
+                      PV inválido. Verifique e tente novamente.
+                    </p>
+                  )}
+                </div>
               </div>
+
+              {/* Start Button */}
+              <Button
+                onClick={handleValidatePV}
+                disabled={!pvInput || !selectedAssembler}
+                className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-lg font-semibold"
+              >
+                Iniciar Montagem
+              </Button>
             </div>
           </Card>
         </div>
