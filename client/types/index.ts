@@ -32,6 +32,9 @@ export interface ProductionOrder {
   startedAt?: Date;
   completedAt?: Date;
   assignedTo?: string; // assembler name
+  salesOrder?: string; // pedido de vendas
+  checklistModel?: string; // modelo de checklist
+  quantity?: number; // quantidade
 }
 
 // Assembly Application
