@@ -182,6 +182,9 @@ export default function Montador() {
     );
   }
 
+  const isLastStep = assemblySession.currentStep === assemblySession.steps.length - 1;
+  const currentStepTasks = assemblySession.steps[assemblySession.currentStep].tasks;
+
   return (
     <div className="min-h-full bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto">
@@ -192,7 +195,7 @@ export default function Montador() {
               <h1 className="text-3xl font-bold text-foreground mb-2">
                 Montagem: {assemblySession.productName}
               </h1>
-              <p className="text-muted-foreground">{assemblySession.pv}</p>
+              <p className="text-sm text-muted-foreground">{assemblySession.pv}</p>
             </div>
             <div className="text-right">
               <p className="text-sm text-muted-foreground mb-1">Tempo desta etapa</p>
@@ -235,7 +238,7 @@ export default function Montador() {
 
           {/* Tasks */}
           <div className="space-y-3">
-            {assemblySession.steps[assemblySession.currentStep].tasks.map((task, taskIdx) => (
+            {currentStepTasks.slice(0, isLastStep ? -1 : undefined).map((task, taskIdx) => (
               <div
                 key={task.id}
                 className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300 transition"
@@ -279,6 +282,37 @@ export default function Montador() {
                 </div>
               </div>
             ))}
+
+            {/* Photo Capture (only in final step) */}
+            {isLastStep && (
+              <div className="p-4 border-2 border-orange-300 bg-orange-50 rounded-lg">
+                <div className="flex items-start gap-4">
+                  <div className="mt-1 flex-shrink-0 w-6 h-6 rounded border-2 flex items-center justify-center border-orange-500 bg-orange-100">
+                    {currentStepTasks[currentStepTasks.length - 1].status === "completed" && (
+                      <CheckCircle2 size={20} className="text-orange-600" />
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <p
+                      className={`font-medium ${
+                        currentStepTasks[currentStepTasks.length - 1].status === "completed"
+                          ? "line-through text-muted-foreground"
+                          : "text-foreground"
+                      }`}
+                    >
+                      {currentStepTasks[currentStepTasks.length - 1].title}
+                    </p>
+                    <Button
+                      onClick={() => setShowPhotoModal(true)}
+                      className="mt-3 gap-2 bg-orange-600 hover:bg-orange-700"
+                    >
+                      <Camera size={16} />
+                      Capturar Foto
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Controls */}
@@ -293,13 +327,17 @@ export default function Montador() {
             </Button>
             <Button
               onClick={() => completeAssemblyStep(assemblySession.currentStep)}
-              disabled={assemblySession.steps[assemblySession.currentStep].tasks.some(
-                (t) => t.status !== "completed"
-              )}
+              disabled={
+                isLastStep
+                  ? currentStepTasks[currentStepTasks.length - 1].status !== "completed"
+                  : currentStepTasks.some((t) => t.status !== "completed")
+              }
               className="flex-1 bg-green-600 hover:bg-green-700 gap-2"
             >
               <CheckCircle2 size={18} />
-              Próxima Etapa
+              {assemblySession.currentStep === assemblySession.steps.length - 1
+                ? "Finalizar"
+                : "Próxima Etapa"}
             </Button>
           </div>
         </Card>
@@ -308,6 +346,99 @@ export default function Montador() {
           Nota: Todas as tarefas devem ser concluídas antes de prosseguir
         </p>
       </div>
+
+      {/* Photo Modal */}
+      <Dialog open={showPhotoModal} onOpenChange={setShowPhotoModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Capturar Foto do Painel</DialogTitle>
+            <DialogDescription>
+              Tire uma foto ou carregue uma imagem do painel montado
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {photoFile ? (
+              <div className="relative">
+                <img
+                  src={photoFile}
+                  alt="Preview"
+                  className="w-full h-64 object-cover rounded-lg"
+                />
+                <button
+                  onClick={() => setPhotoFile(null)}
+                  className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full hover:bg-red-600"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            ) : (
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                <Camera className="mx-auto mb-2 text-muted-foreground" size={32} />
+                <p className="text-sm text-muted-foreground mb-3">
+                  Carregue uma foto do painel montado
+                </p>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const reader = new FileReader();
+                      reader.onload = (event) => {
+                        setPhotoFile(event.target?.result as string);
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                  className="hidden"
+                  id="photo-input"
+                />
+                <label
+                  htmlFor="photo-input"
+                  className="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg cursor-pointer hover:bg-blue-700"
+                >
+                  Selecionar Foto
+                </label>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-2">
+                Descrição (opcional)
+              </label>
+              <input
+                type="text"
+                placeholder="ex: Painel montado com todos os componentes"
+                value={photoDescription}
+                onChange={(e) => setPhotoDescription(e.target.value)}
+                className="w-full px-3 py-2 border border-border rounded-lg"
+              />
+            </div>
+
+            <div className="flex gap-3 pt-4 border-t border-border">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowPhotoModal(false);
+                  setPhotoFile(null);
+                  setPhotoDescription("");
+                }}
+                className="flex-1"
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={handlePhotoCapture}
+                disabled={!photoFile}
+                className="flex-1 bg-green-600 hover:bg-green-700"
+              >
+                Confirmar Foto
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
