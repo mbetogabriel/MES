@@ -92,6 +92,23 @@ const PV_PRODUCTS: Record<string, string> = {
   "PV-2023-00127": "Painel DEF-60",
 };
 
+const ASSEMBLERS = [
+  "João Silva",
+  "Maria Santos",
+  "Pedro Oliveira",
+  "Ana Costa",
+  "Carlos Ferreira",
+  "Lucia Martins",
+];
+
+const CHECKLIST_MODELS_LIST = [
+  "Montagem de Motor XYZ",
+  "Montagem de Painel Elétrico ABC",
+  "Montagem de Unidade Controle",
+  "Teste de Funcionalidade Padrão",
+  "Teste de Segurança Elétrica",
+];
+
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [currentPage, setCurrentPage] = useState<"dashboard" | "gestor" | "pcp" | "montador" | "testador">("dashboard");
   const [checklists, setChecklists] = useState<Checklist[]>(CHECKLIST_MODELS);
