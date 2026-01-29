@@ -36,8 +36,8 @@ export default function Gestor() {
     name: "",
     description: "",
     tasks: [
-      { id: "1", title: "", status: "pending" as const, estimatedTime: 5 },
-    ],
+      { id: "1", title: "", status: "pending" as TaskStatus, estimatedTime: 5 },
+    ] as ChecklistTask[],
   });
 
   const models = checklists.filter((c) => c.isModel);
