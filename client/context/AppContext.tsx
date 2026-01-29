@@ -290,4 +290,4 @@ export const useApp = () => {
   return context;
 };
 
-export { PV_PRODUCTS };
+export { PV_PRODUCTS, ASSEMBLERS, CHECKLIST_MODELS_LIST };
