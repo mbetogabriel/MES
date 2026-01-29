@@ -120,24 +120,22 @@ export default function Dashboard() {
                 />
 
                 {/* Status indicator */}
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-muted-foreground mb-2">
-                      {metric.label}
-                    </p>
-                    <div className="flex items-baseline gap-2">
-                      <span className={`text-4xl font-bold ${metric.textColor}`}>
-                        {metric.value.toFixed(metric.unit === "%" ? 1 : 0)}
-                      </span>
-                      <span className="text-lg text-muted-foreground font-medium">
-                        {metric.unit}
-                      </span>
-                    </div>
+                <div className="mb-4">
+                  <p className="text-sm font-medium text-muted-foreground mb-2">
+                    {metric.label}
+                  </p>
+                  <div className="flex items-baseline gap-2">
+                    <span className={`text-4xl font-bold ${metric.textColor} whitespace-nowrap`}>
+                      {metric.value.toFixed(metric.unit === "%" ? 1 : 0)}
+                    </span>
+                    <span className="text-lg text-muted-foreground font-medium">
+                      {metric.unit}
+                    </span>
                   </div>
 
                   {/* Status badge */}
                   <div
-                    className={`w-3 h-3 rounded-full ${
+                    className={`w-3 h-3 rounded-full mt-3 ${
                       metric.status === "success"
                         ? "bg-green-500"
                         : metric.status === "warning"
