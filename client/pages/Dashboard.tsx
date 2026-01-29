@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { TrendingUp, TrendingDown, Clock, AlertCircle } from "lucide-react";
+import React, { useState } from "react";
+import { TrendingUp, TrendingDown, AlertCircle, Package } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
 interface MetricCard {
@@ -62,15 +62,11 @@ export default function Dashboard() {
     },
   ]);
 
-  const [elapsedTime, setElapsedTime] = useState(0);
-
-  // Production timer effect
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setElapsedTime((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const [componentShortages] = useState([
+    { component: "Rolamentos", missing: 5, orders: "ORD-001, ORD-003" },
+    { component: "Parafusos M10", missing: 12, orders: "ORD-002" },
+    { component: "Painel de Controle", missing: 3, orders: "ORD-004" },
+  ]);
 
   const formatTime = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
