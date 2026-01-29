@@ -1,89 +1,270 @@
-import React from "react";
+import React, { useState } from "react";
+import { useApp } from "@/context/AppContext";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, AlertCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ASSEMBLERS, CHECKLIST_MODELS_LIST } from "@/context/AppContext";
+import { Edit2, Check, Pause, Play, Trash2 } from "lucide-react";
+
+const STATUS_COLORS = {
+  planning: "bg-blue-50 border-l-blue-500 text-blue-700",
+  assembly: "bg-orange-50 border-l-orange-500 text-orange-700",
+  testing: "bg-purple-50 border-l-purple-500 text-purple-700",
+  finalization: "bg-green-50 border-l-green-500 text-green-700",
+};
+
+const STATUS_LABELS = {
+  planning: "Planejamento",
+  assembly: "Montagem",
+  testing: "Testes",
+  finalization: "Finalização",
+};
 
 export default function PCP() {
+  const { orders, updateOrder } = useApp();
+  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
+  const [selectedAssemblers, setSelectedAssemblers] = useState<Record<string, string>>({});
+
+  const handleAssignAssembler = (orderId: string, assembler: string) => {
+    updateOrder(orderId, { assignedTo: assembler });
+    setSelectedAssemblers((prev) => ({ ...prev, [orderId]: assembler }));
+  };
+
+  const handleStatusChange = (orderId: string, newStatus: any) => {
+    updateOrder(orderId, { status: newStatus });
+  };
+
+  const planningOrders = orders.filter((o) => o.status === "planning");
+  const assemblyOrders = orders.filter((o) => o.status === "assembly");
+  const testingOrders = orders.filter((o) => o.status === "testing");
+  const finalizationOrders = orders.filter((o) => o.status === "finalization");
+
   return (
     <div className="min-h-full bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-2">
             PCP/Administrador
           </h1>
           <p className="text-muted-foreground">
-            Controle de ordens de produção e recursos
+            Controle de ordens de produção e alocação de recursos
           </p>
-        </div>
-
-        <Card className="p-12 text-center bg-white">
-          <div className="flex justify-center mb-4">
-            <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center">
-              <Users className="text-purple-600" size={40} />
-            </div>
-          </div>
-          <h2 className="text-2xl font-bold text-foreground mb-2">
-            Página em Desenvolvimento
-          </h2>
-          <p className="text-muted-foreground max-w-md mx-auto mb-6">
-            A interface PCP/Administrador será implementada em breve. Esta tela permitirá gerenciar ordens de produção com 4 status (Planejamento, Montagem, Testes, Finalização) e controlar recursos.
-          </p>
-          <div className="flex items-center justify-center gap-2 p-4 bg-purple-50 rounded-lg border border-purple-200 mt-6">
-            <AlertCircle size={18} className="text-purple-600" />
-            <p className="text-sm text-purple-700">
-              Solicite a implementação completa desta página continuando a conversa
-            </p>
-          </div>
-        </Card>
-
-        {/* Placeholder for future features */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-          <Card className="p-6 bg-white">
-            <h3 className="font-bold text-foreground mb-2">Gerenciamento de Ordens</h3>
-            <ul className="text-sm text-muted-foreground space-y-2">
-              <li>✓ Criar/Editar ordens de produção</li>
-              <li>✓ Controlar status (4 estados)</li>
-              <li>✓ Alterar prioridades</li>
-            </ul>
-          </Card>
-          <Card className="p-6 bg-white">
-            <h3 className="font-bold text-foreground mb-2">Alocação de Recursos</h3>
-            <ul className="text-sm text-muted-foreground space-y-2">
-              <li>✓ Montadores disponíveis</li>
-              <li>✓ Testadores disponíveis</li>
-              <li>✓ Estações de trabalho</li>
-            </ul>
-          </Card>
-          <Card className="p-6 bg-white">
-            <h3 className="font-bold text-foreground mb-2">Ações Rápidas</h3>
-            <ul className="text-sm text-muted-foreground space-y-2">
-              <li>✓ Iniciar nova ordem</li>
-              <li>✓ Pausar/Retomar ordem</li>
-              <li>✓ Cancelar ordem</li>
-            </ul>
-          </Card>
         </div>
 
         {/* Summary Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <Card className="p-4 bg-blue-50 border-l-4 border-l-blue-500">
-            <p className="text-xs text-blue-700 font-medium">Ordens Ativas</p>
-            <p className="text-2xl font-bold text-blue-600 mt-2">24</p>
-          </Card>
-          <Card className="p-4 bg-green-50 border-l-4 border-l-green-500">
-            <p className="text-xs text-green-700 font-medium">Concluídas Hoje</p>
-            <p className="text-2xl font-bold text-green-600 mt-2">18</p>
+            <p className="text-xs text-blue-700 font-medium">Planejamento</p>
+            <p className="text-2xl font-bold text-blue-600 mt-2">{planningOrders.length}</p>
           </Card>
           <Card className="p-4 bg-orange-50 border-l-4 border-l-orange-500">
-            <p className="text-xs text-orange-700 font-medium">Montadores</p>
-            <p className="text-2xl font-bold text-orange-600 mt-2">8/12</p>
+            <p className="text-xs text-orange-700 font-medium">Montagem</p>
+            <p className="text-2xl font-bold text-orange-600 mt-2">{assemblyOrders.length}</p>
           </Card>
-          <Card className="p-4 bg-red-50 border-l-4 border-l-red-500">
-            <p className="text-xs text-red-700 font-medium">Atrasadas</p>
-            <p className="text-2xl font-bold text-red-600 mt-2">3</p>
+          <Card className="p-4 bg-purple-50 border-l-4 border-l-purple-500">
+            <p className="text-xs text-purple-700 font-medium">Testes</p>
+            <p className="text-2xl font-bold text-purple-600 mt-2">{testingOrders.length}</p>
+          </Card>
+          <Card className="p-4 bg-green-50 border-l-4 border-l-green-500">
+            <p className="text-xs text-green-700 font-medium">Finalização</p>
+            <p className="text-2xl font-bold text-green-600 mt-2">{finalizationOrders.length}</p>
           </Card>
         </div>
+
+        {/* Kanban-style layout */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Planejamento */}
+          <div className="bg-white rounded-lg p-4 border-t-4 border-t-blue-500">
+            <h3 className="font-bold text-foreground mb-4">Planejamento</h3>
+            <div className="space-y-3 max-h-96 overflow-y-auto">
+              {planningOrders.map((order) => (
+                <OrderCard
+                  key={order.id}
+                  order={order}
+                  onAssign={handleAssignAssembler}
+                  onStatusChange={handleStatusChange}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Montagem */}
+          <div className="bg-white rounded-lg p-4 border-t-4 border-t-orange-500">
+            <h3 className="font-bold text-foreground mb-4">Montagem</h3>
+            <div className="space-y-3 max-h-96 overflow-y-auto">
+              {assemblyOrders.map((order) => (
+                <OrderCard
+                  key={order.id}
+                  order={order}
+                  onAssign={handleAssignAssembler}
+                  onStatusChange={handleStatusChange}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Testes */}
+          <div className="bg-white rounded-lg p-4 border-t-4 border-t-purple-500">
+            <h3 className="font-bold text-foreground mb-4">Testes</h3>
+            <div className="space-y-3 max-h-96 overflow-y-auto">
+              {testingOrders.map((order) => (
+                <OrderCard
+                  key={order.id}
+                  order={order}
+                  onAssign={handleAssignAssembler}
+                  onStatusChange={handleStatusChange}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Finalização */}
+          <div className="bg-white rounded-lg p-4 border-t-4 border-t-green-500">
+            <h3 className="font-bold text-foreground mb-4">Finalização</h3>
+            <div className="space-y-3 max-h-96 overflow-y-auto">
+              {finalizationOrders.map((order) => (
+                <OrderCard
+                  key={order.id}
+                  order={order}
+                  onAssign={handleAssignAssembler}
+                  onStatusChange={handleStatusChange}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Detailed Order List */}
+        <Card className="mt-8 p-6">
+          <h3 className="text-lg font-bold text-foreground mb-4">
+            Detalhes de Todas as Ordens
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b-2 border-border">
+                <tr>
+                  <th className="text-left py-3 px-3 font-bold">Código</th>
+                  <th className="text-left py-3 px-3 font-bold">Pedido</th>
+                  <th className="text-left py-3 px-3 font-bold">Produto</th>
+                  <th className="text-left py-3 px-3 font-bold">Qtd</th>
+                  <th className="text-left py-3 px-3 font-bold">Modelo</th>
+                  <th className="text-left py-3 px-3 font-bold">Status</th>
+                  <th className="text-left py-3 px-3 font-bold">Montador</th>
+                  <th className="text-left py-3 px-3 font-bold">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map((order) => (
+                  <tr key={order.id} className="border-b border-border hover:bg-gray-50">
+                    <td className="py-3 px-3 font-mono font-bold text-blue-600">
+                      {order.id.replace("order-", "ORD-")}
+                    </td>
+                    <td className="py-3 px-3 text-muted-foreground">
+                      {order.salesOrder || "-"}
+                    </td>
+                    <td className="py-3 px-3 font-medium">{order.productName}</td>
+                    <td className="py-3 px-3 text-center font-bold">
+                      {order.quantity || "-"}
+                    </td>
+                    <td className="py-3 px-3 text-xs text-muted-foreground">
+                      {order.checklistModel || "-"}
+                    </td>
+                    <td className="py-3 px-3">
+                      <select
+                        value={order.status}
+                        onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                        className="px-2 py-1 text-xs rounded border border-border bg-white"
+                      >
+                        <option value="planning">Planejamento</option>
+                        <option value="assembly">Montagem</option>
+                        <option value="testing">Testes</option>
+                        <option value="finalization">Finalização</option>
+                      </select>
+                    </td>
+                    <td className="py-3 px-3">
+                      <select
+                        value={order.assignedTo || ""}
+                        onChange={(e) => handleAssignAssembler(order.id, e.target.value)}
+                        className="px-2 py-1 text-xs rounded border border-border bg-white w-full"
+                      >
+                        <option value="">Não atribuído</option>
+                        {ASSEMBLERS.map((assembler) => (
+                          <option key={assembler} value={assembler}>
+                            {assembler}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="py-3 px-3 flex gap-1">
+                      <button className="p-1 hover:bg-blue-100 rounded">
+                        <Edit2 size={14} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       </div>
     </div>
   );
 }
+
+interface OrderCardProps {
+  order: any;
+  onAssign: (orderId: string, assembler: string) => void;
+  onStatusChange: (orderId: string, status: string) => void;
+}
+
+const OrderCard: React.FC<OrderCardProps> = ({ order, onAssign, onStatusChange }) => {
+  const handleNextStatus = () => {
+    const statusOrder = ["planning", "assembly", "testing", "finalization"];
+    const currentIdx = statusOrder.indexOf(order.status);
+    if (currentIdx < statusOrder.length - 1) {
+      onStatusChange(order.id, statusOrder[currentIdx + 1]);
+    }
+  };
+
+  return (
+    <Card className="p-3 bg-white border-l-4 border-l-blue-500 hover:shadow-md transition">
+      <div className="space-y-2">
+        <div>
+          <p className="font-bold text-sm text-foreground">{order.id.replace("order-", "ORD-")}</p>
+          <p className="text-xs text-muted-foreground">{order.productName}</p>
+          <p className="text-xs text-blue-600 font-medium">{order.salesOrder}</p>
+        </div>
+
+        <div className="pt-2 border-t border-border">
+          <p className="text-xs text-muted-foreground mb-1">Montador:</p>
+          <select
+            value={order.assignedTo || ""}
+            onChange={(e) => onAssign(order.id, e.target.value)}
+            className="w-full px-2 py-1 text-xs rounded border border-border bg-white"
+          >
+            <option value="">Não atribuído</option>
+            {ASSEMBLERS.map((assembler) => (
+              <option key={assembler} value={assembler}>
+                {assembler}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          onClick={handleNextStatus}
+          className="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium py-1 rounded transition"
+        >
+          Próximo
+        </button>
+      </div>
+    </Card>
+  );
+};
