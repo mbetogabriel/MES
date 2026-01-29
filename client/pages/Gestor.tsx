@@ -51,10 +51,10 @@ export default function Gestor() {
         {
           id: String(Date.now()),
           title: "",
-          status: "pending" as const,
+          status: "pending" as TaskStatus,
           estimatedTime: 5,
         },
-      ],
+      ] as ChecklistTask[],
     });
   };
 
