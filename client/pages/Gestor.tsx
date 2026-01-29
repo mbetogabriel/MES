@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Copy, Edit2, Trash2, Plus, Check, X } from "lucide-react";
-import { Checklist, ChecklistTask } from "@/types";
+import { Checklist, ChecklistTask, TaskStatus } from "@/types";
 
 export default function Gestor() {
   const { checklists, addChecklist, updateChecklist, deleteChecklist } = useApp();
