@@ -216,40 +216,36 @@ export default function Dashboard() {
             </div>
           </Card>
 
-          {/* Alert Panel */}
-          <Card className="bg-white border-l-4 border-l-yellow-500">
+          {/* Component Shortage Alert Panel */}
+          <Card className="bg-white border-l-4 border-l-red-500">
             <div className="p-6">
               <div className="flex items-center gap-2 mb-4">
-                <AlertCircle size={20} className="text-yellow-600" />
+                <Package size={20} className="text-red-600" />
                 <h3 className="text-lg font-bold text-foreground">
-                  Alertas Importantes
+                  Faltas de Componentes
                 </h3>
               </div>
               <div className="space-y-3">
-                <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
-                  <p className="text-sm font-medium text-yellow-800">
-                    2 ordens atrasadas
-                  </p>
-                  <p className="text-xs text-yellow-700 mt-1">
-                    Verificar prioridade
-                  </p>
-                </div>
-                <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
-                  <p className="text-sm font-medium text-orange-800">
-                    5 testes pendentes
-                  </p>
-                  <p className="text-xs text-orange-700 mt-1">
-                    Testador não disponível
-                  </p>
-                </div>
-                <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
-                  <p className="text-sm font-medium text-blue-800">
-                    1 montador ocioso
-                  </p>
-                  <p className="text-xs text-blue-700 mt-1">
-                    Alocar para nova ordem
-                  </p>
-                </div>
+                {componentShortages.map((shortage, idx) => (
+                  <div key={idx} className="p-3 bg-red-50 rounded-lg border border-red-200">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-red-800">
+                          {shortage.component}
+                        </p>
+                        <p className="text-xs text-red-700 mt-1">
+                          Faltam: <span className="font-bold">{shortage.missing} unidades</span>
+                        </p>
+                      </div>
+                      <span className="bg-red-200 text-red-800 text-xs font-bold px-2 py-1 rounded">
+                        {shortage.missing}
+                      </span>
+                    </div>
+                    <p className="text-xs text-red-600 mt-2">
+                      Ordens afetadas: {shortage.orders}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </Card>
