@@ -1,0 +1,253 @@
+import React, { createContext, useContext, useState, ReactNode, useCallback } from "react";
+import { 
+  AppContextType, 
+  Checklist, 
+  ProductionOrder, 
+  AssemblySession,
+  TaskStatus,
+  ChecklistTask
+} from "@/types";
+
+const AppContext = createContext<AppContextType | undefined>(undefined);
+
+// Predefined checklist models
+const CHECKLIST_MODELS: Checklist[] = [
+  {
+    id: "model-1",
+    name: "Montagem de Motor XYZ",
+    description: "Checklist para montagem do motor modelo XYZ-2000",
+    tasks: [
+      { id: "t1", title: "Verificar base do motor", status: "pending", estimatedTime: 5 },
+      { id: "t2", title: "Instalar eixo principal", status: "pending", estimatedTime: 10 },
+      { id: "t3", title: "Colocar rolamentos", status: "pending", estimatedTime: 8 },
+      { id: "t4", title: "Reaperto de parafusos", status: "pending", estimatedTime: 5 },
+    ],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    isModel: true,
+  },
+  {
+    id: "model-2",
+    name: "Montagem de Painel Elétrico ABC",
+    description: "Checklist para montagem do painel elétrico ABC-45",
+    tasks: [
+      { id: "t1", title: "Preparar painel base", status: "pending", estimatedTime: 8 },
+      { id: "t2", title: "Instalar controles", status: "pending", estimatedTime: 15 },
+      { id: "t3", title: "Conectar cabos elétricos", status: "pending", estimatedTime: 12 },
+      { id: "t4", title: "Testar funcionamento inicial", status: "pending", estimatedTime: 10 },
+    ],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    isModel: true,
+  },
+  {
+    id: "model-3",
+    name: "Teste de Funcionalidade Padrão",
+    description: "Checklist de testes padrão de funcionalidade",
+    tasks: [
+      { id: "t1", title: "Teste de energização", status: "pending", estimatedTime: 5 },
+      { id: "t2", title: "Teste de operação", status: "pending", estimatedTime: 10 },
+      { id: "t3", title: "Verificação de segurança", status: "pending", estimatedTime: 8 },
+      { id: "t4", title: "Registro de resultados", status: "pending", estimatedTime: 3 },
+    ],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    isModel: true,
+  },
+  {
+    id: "model-4",
+    name: "Montagem de Unidade Controle",
+    description: "Checklist para montagem da unidade de controle UC-100",
+    tasks: [
+      { id: "t1", title: "Preparar chassis", status: "pending", estimatedTime: 7 },
+      { id: "t2", title: "Instalar processador", status: "pending", estimatedTime: 10 },
+      { id: "t3", title: "Conectar interfaces", status: "pending", estimatedTime: 12 },
+      { id: "t4", title: "Validar comunicação", status: "pending", estimatedTime: 8 },
+    ],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    isModel: true,
+  },
+  {
+    id: "model-5",
+    name: "Teste de Segurança Elétrica",
+    description: "Checklist de testes de segurança elétrica",
+    tasks: [
+      { id: "t1", title: "Verificação de isolamento", status: "pending", estimatedTime: 10 },
+      { id: "t2", title: "Teste de terra", status: "pending", estimatedTime: 8 },
+      { id: "t3", title: "Teste de corrente", status: "pending", estimatedTime: 10 },
+      { id: "t4", title: "Certificação de segurança", status: "pending", estimatedTime: 5 },
+    ],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    isModel: true,
+  },
+];
+
+const PV_PRODUCTS: Record<string, string> = {
+  "PV-2023-00123": "Motor XYZ-2000",
+  "PV-2023-00124": "Painel ABC-45",
+  "PV-2023-00125": "Unidade Controle UC-100",
+  "PV-2023-00126": "Motor XYZ-1800",
+  "PV-2023-00127": "Painel DEF-60",
+};
+
+export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [currentPage, setCurrentPage] = useState<"dashboard" | "gestor" | "pcp" | "montador" | "testador">("dashboard");
+  const [checklists, setChecklists] = useState<Checklist[]>(CHECKLIST_MODELS);
+  const [orders, setOrders] = useState<ProductionOrder[]>([
+    {
+      id: "order-1",
+      pv: "PV-2023-00123",
+      productName: "Motor XYZ-2000",
+      status: "assembly",
+      startedAt: new Date(Date.now() - 3600000),
+      assignedTo: "João Silva",
+    },
+  ]);
+  const [assemblySession, setAssemblySession] = useState<AssemblySession | null>(null);
+
+  const addChecklist = useCallback((checklist: Checklist) => {
+    setChecklists((prev) => [...prev, checklist]);
+  }, []);
+
+  const updateChecklist = useCallback((id: string, updates: Partial<Checklist>) => {
+    setChecklists((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, ...updates, updatedAt: new Date() } : c))
+    );
+  }, []);
+
+  const deleteChecklist = useCallback((id: string) => {
+    setChecklists((prev) => prev.filter((c) => c.id !== id));
+  }, []);
+
+  const addOrder = useCallback((order: ProductionOrder) => {
+    setOrders((prev) => [...prev, order]);
+  }, []);
+
+  const updateOrder = useCallback((id: string, updates: Partial<ProductionOrder>) => {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === updates.id || o.id === id ? { ...o, ...updates } : o))
+    );
+  }, []);
+
+  const startAssemblySession = useCallback((pv: string, productName: string) => {
+    const session: AssemblySession = {
+      id: `session-${Date.now()}`,
+      pv,
+      productName,
+      startedAt: new Date(),
+      currentStep: 0,
+      steps: [
+        {
+          type: "kanban",
+          title: "Etapa 1: Preparação (Kanban)",
+          description: "Retire os componentes necessários",
+          tasks: [
+            { id: "task-1", title: "Base do Motor", status: "pending", estimatedTime: 5 },
+            { id: "task-2", title: "Eixo Principal", status: "pending", estimatedTime: 5 },
+            { id: "task-3", title: "Rolamentos", status: "pending", estimatedTime: 5 },
+            { id: "task-4", title: "Parafusos M10", status: "pending", estimatedTime: 3 },
+            { id: "task-5", title: "Painel de Controle", status: "pending", estimatedTime: 5 },
+          ],
+          elapsedTime: 0,
+          completed: false,
+        },
+        {
+          type: "documentation",
+          title: "Etapa 2: Documentação",
+          description: "Imprimir e verificar documentos",
+          tasks: [
+            { id: "task-1", title: "Ordem de Montagem", status: "pending", estimatedTime: 5 },
+            { id: "task-2", title: "Checklist de Qualidade", status: "pending", estimatedTime: 3 },
+            { id: "task-3", title: "Especificações Técnicas", status: "pending", estimatedTime: 2 },
+            { id: "task-4", title: "Diagrama Elétrico", status: "pending", estimatedTime: 3 },
+          ],
+          elapsedTime: 0,
+          completed: false,
+        },
+        {
+          type: "assembly",
+          title: "Etapa 3: Montagem Principal",
+          description: "Executar tarefas sequenciais de montagem",
+          tasks: [
+            { id: "task-1", title: "Montar base", status: "pending", estimatedTime: 15 },
+            { id: "task-2", title: "Instalar eixo", status: "pending", estimatedTime: 10 },
+            { id: "task-3", title: "Aplicar lubrificante", status: "pending", estimatedTime: 5 },
+            { id: "task-4", title: "Instalar panel", status: "pending", estimatedTime: 10 },
+            { id: "task-5", title: "Verificar funcionamento", status: "pending", estimatedTime: 5 },
+          ],
+          elapsedTime: 0,
+          completed: false,
+        },
+        {
+          type: "final_check",
+          title: "Etapa 4: Verificação Final",
+          description: "Inspeção final e documentação fotográfica",
+          tasks: [
+            { id: "task-1", title: "Reaperto de parafusos", status: "pending", estimatedTime: 10 },
+            { id: "task-2", title: "Inspeção visual", status: "pending", estimatedTime: 8 },
+            { id: "task-3", title: "Capturar foto do painel", status: "pending", estimatedTime: 3 },
+            { id: "task-4", title: "Gerar relatório final", status: "pending", estimatedTime: 5 },
+          ],
+          elapsedTime: 0,
+          completed: false,
+        },
+      ],
+      finalCheckData: {
+        photoCaptured: false,
+      },
+    };
+    setAssemblySession(session);
+  }, []);
+
+  const completeAssemblyStep = useCallback((stepIndex: number) => {
+    setAssemblySession((prev) => {
+      if (!prev) return null;
+      const updated = { ...prev };
+      updated.steps[stepIndex].completed = true;
+      updated.currentStep = Math.min(stepIndex + 1, updated.steps.length - 1);
+      return updated;
+    });
+  }, []);
+
+  const updateAssemblyTask = useCallback((stepIndex: number, taskId: string, status: TaskStatus) => {
+    setAssemblySession((prev) => {
+      if (!prev) return null;
+      const updated = { ...prev };
+      const task = updated.steps[stepIndex].tasks.find((t) => t.id === taskId);
+      if (task) {
+        task.status = status;
+      }
+      return updated;
+    });
+  }, []);
+
+  const value: AppContextType = {
+    currentPage,
+    setCurrentPage,
+    checklists,
+    addChecklist,
+    updateChecklist,
+    deleteChecklist,
+    orders,
+    addOrder,
+    updateOrder,
+    assemblySession,
+    startAssemblySession,
+    completeAssemblyStep,
+    updateAssemblyTask,
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+};
+
+export const useApp = () => {
+  const context = useContext(AppContext);
+  if (!context) {
+    throw new Error("useApp must be used within AppProvider");
+  }
+  return context;
+};
+
+export { PV_PRODUCTS };
