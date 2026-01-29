@@ -80,14 +80,14 @@ export default function Gestor() {
       updateChecklist(showEditDialog.id, {
         name: formData.name,
         description: formData.description,
-        tasks: formData.tasks as ChecklistTask[],
+        tasks: formData.tasks,
       });
     } else {
       addChecklist({
         id: `checklist-${Date.now()}`,
         name: formData.name,
         description: formData.description,
-        tasks: formData.tasks as ChecklistTask[],
+        tasks: formData.tasks,
         createdAt: new Date(),
         updatedAt: new Date(),
         isModel: false,
