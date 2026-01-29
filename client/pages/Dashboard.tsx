@@ -68,13 +68,6 @@ export default function Dashboard() {
     { component: "Painel de Controle", missing: 3, orders: "ORD-004" },
   ]);
 
-  const formatTime = (seconds: number) => {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  };
-
   return (
     <div className="min-h-full bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
@@ -87,20 +80,6 @@ export default function Dashboard() {
             Visão em tempo real das métricas principais da produção
           </p>
         </div>
-
-        {/* Production Timer */}
-        <Card className="mb-8 bg-gradient-to-r from-blue-600 to-blue-700 border-0 text-white">
-          <div className="p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <Clock size={24} />
-              <h3 className="text-lg font-semibold">Tempo de Produção</h3>
-            </div>
-            <div className="text-4xl font-bold font-mono">
-              {formatTime(elapsedTime)}
-            </div>
-            <p className="text-blue-100 mt-2">Iniciado às 08:00 de hoje</p>
-          </div>
-        </Card>
 
         {/* Metrics Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
