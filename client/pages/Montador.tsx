@@ -1,0 +1,262 @@
+import React, { useState, useEffect } from "react";
+import { useApp } from "@/context/AppContext";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PV_PRODUCTS } from "@/context/AppContext";
+import { AlertCircle, Play, Pause, CheckCircle2, Clock } from "lucide-react";
+
+export default function Montador() {
+  const { assemblySession, startAssemblySession, completeAssemblyStep, updateAssemblyTask } = useApp();
+  const [pvInput, setPvInput] = useState("");
+  const [invalidPV, setInvalidPV] = useState(false);
+  const [stepTimers, setStepTimers] = useState<Record<number, number>>({});
+  const [paused, setPaused] = useState(false);
+
+  // Timer effect
+  useEffect(() => {
+    if (!assemblySession || paused) return;
+
+    const interval = setInterval(() => {
+      setStepTimers((prev) => ({
+        ...prev,
+        [assemblySession.currentStep]: (prev[assemblySession.currentStep] || 0) + 1,
+      }));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [assemblySession, paused]);
+
+  const handleValidatePV = () => {
+    if (PV_PRODUCTS[pvInput]) {
+      const productName = PV_PRODUCTS[pvInput];
+      startAssemblySession(pvInput, productName);
+      setPvInput("");
+      setInvalidPV(false);
+    } else {
+      setInvalidPV(true);
+    }
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  if (!assemblySession) {
+    return (
+      <div className="min-h-full bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
+        <div className="max-w-2xl mx-auto">
+          <div className="mb-8">
+            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-2">
+              Interface do Montador
+            </h1>
+            <p className="text-muted-foreground">
+              Inicie uma nova sessão de montagem informando o PV
+            </p>
+          </div>
+
+          <Card className="p-8 bg-white">
+            <div className="text-center mb-8">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertCircle className="text-blue-600" size={32} />
+              </div>
+              <h2 className="text-2xl font-bold text-foreground mb-2">
+                Iniciar Montagem
+              </h2>
+              <p className="text-muted-foreground">
+                Insira o código PV (Processo de Verificação) para iniciar
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Código PV
+                </label>
+                <Input
+                  placeholder="Ex: PV-2023-00123"
+                  value={pvInput}
+                  onChange={(e) => {
+                    setPvInput(e.target.value.toUpperCase());
+                    setInvalidPV(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      handleValidatePV();
+                    }
+                  }}
+                  autoFocus
+                  className={invalidPV ? "border-red-500" : ""}
+                />
+                {invalidPV && (
+                  <p className="text-red-600 text-sm mt-2">
+                    PV inválido. Verifique e tente novamente.
+                  </p>
+                )}
+              </div>
+
+              <Button
+                onClick={handleValidatePV}
+                disabled={!pvInput}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 text-lg font-semibold"
+              >
+                Iniciar Montagem
+              </Button>
+
+              <div className="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <p className="text-sm font-medium text-blue-900 mb-2">
+                  PVs Disponíveis para Teste:
+                </p>
+                <div className="grid grid-cols-1 gap-2">
+                  {Object.entries(PV_PRODUCTS).map(([pv, product]) => (
+                    <div
+                      key={pv}
+                      className="text-xs text-blue-800 p-2 bg-blue-100 rounded cursor-pointer hover:bg-blue-200 transition"
+                      onClick={() => {
+                        setPvInput(pv);
+                        setInvalidPV(false);
+                      }}
+                    >
+                      <span className="font-semibold">{pv}</span> - {product}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-full bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="mb-6">
+          <div className="flex items-start justify-between mb-4">
+            <div>
+              <h1 className="text-3xl font-bold text-foreground mb-2">
+                Montagem: {assemblySession.productName}
+              </h1>
+              <p className="text-muted-foreground">{assemblySession.pv}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-muted-foreground mb-1">Tempo desta etapa</p>
+              <p className="text-3xl font-bold text-blue-600 font-mono">
+                {formatTime(stepTimers[assemblySession.currentStep] || 0)}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Steps Tabs */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+          {assemblySession.steps.map((step, idx) => (
+            <button
+              key={idx}
+              className={`p-3 rounded-lg font-medium text-sm transition-all ${
+                idx === assemblySession.currentStep
+                  ? "bg-blue-600 text-white shadow-lg animate-pulse"
+                  : idx < assemblySession.currentStep
+                    ? "bg-green-500 text-white"
+                    : "bg-gray-300 text-gray-600"
+              }`}
+            >
+              <div className="text-xs opacity-75">Etapa {idx + 1}</div>
+              <div className="text-xs">{step.type === "kanban" ? "Prep" : step.type === "documentation" ? "Doc" : step.type === "assembly" ? "Mont" : "Check"}</div>
+            </button>
+          ))}
+        </div>
+
+        {/* Current Step */}
+        <Card className="p-6 mb-6">
+          <div className="mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-2">
+              {assemblySession.steps[assemblySession.currentStep].title}
+            </h2>
+            <p className="text-muted-foreground">
+              {assemblySession.steps[assemblySession.currentStep].description}
+            </p>
+          </div>
+
+          {/* Tasks */}
+          <div className="space-y-3">
+            {assemblySession.steps[assemblySession.currentStep].tasks.map((task, taskIdx) => (
+              <div
+                key={task.id}
+                className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300 transition"
+              >
+                <div className="flex items-start gap-4">
+                  <button
+                    onClick={() =>
+                      updateAssemblyTask(
+                        assemblySession.currentStep,
+                        task.id,
+                        task.status === "pending" ? "completed" : "pending"
+                      )
+                    }
+                    className={`mt-1 flex-shrink-0 w-6 h-6 rounded border-2 flex items-center justify-center transition ${
+                      task.status === "completed"
+                        ? "bg-green-500 border-green-500"
+                        : "border-gray-400 hover:border-blue-500"
+                    }`}
+                  >
+                    {task.status === "completed" && (
+                      <CheckCircle2 size={20} className="text-white" />
+                    )}
+                  </button>
+                  <div className="flex-1">
+                    <p
+                      className={`font-medium ${
+                        task.status === "completed"
+                          ? "line-through text-muted-foreground"
+                          : "text-foreground"
+                      }`}
+                    >
+                      {task.title}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Clock size={14} className="text-muted-foreground" />
+                      <span className="text-sm text-muted-foreground">
+                        ~{task.estimatedTime} minutos
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Controls */}
+          <div className="flex gap-3 mt-6 pt-6 border-t border-border">
+            <Button
+              variant="outline"
+              onClick={() => setPaused(!paused)}
+              className="flex-1 gap-2"
+            >
+              {paused ? <Play size={18} /> : <Pause size={18} />}
+              {paused ? "Retomar" : "Pausar"}
+            </Button>
+            <Button
+              onClick={() => completeAssemblyStep(assemblySession.currentStep)}
+              disabled={assemblySession.steps[assemblySession.currentStep].tasks.some(
+                (t) => t.status !== "completed"
+              )}
+              className="flex-1 bg-green-600 hover:bg-green-700 gap-2"
+            >
+              <CheckCircle2 size={18} />
+              Próxima Etapa
+            </Button>
+          </div>
+        </Card>
+
+        <p className="text-xs text-center text-muted-foreground">
+          Nota: Todas as tarefas devem ser concluídas antes de prosseguir
+        </p>
+      </div>
+    </div>
+  );
+}
