@@ -173,12 +173,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, []);
 
   const startAssemblySession = useCallback((pv: string, productName: string) => {
+    const componentShortages = getComponentShortagesForProduct(productName);
     const session: AssemblySession = {
       id: `session-${Date.now()}`,
       pv,
       productName,
       startedAt: new Date(),
       currentStep: 0,
+      componentShortages,
       steps: [
         {
           type: "kanban",
