@@ -54,6 +54,12 @@ export interface AssemblyStep {
   completed: boolean;
 }
 
+export interface ComponentShortage {
+  component: string;
+  missing: number;
+  affectedOrders: string[];
+}
+
 export interface AssemblySession {
   id: string;
   pv: string;
@@ -61,6 +67,7 @@ export interface AssemblySession {
   startedAt: Date;
   steps: AssemblyStep[];
   currentStep: number;
+  componentShortages: ComponentShortage[]; // faltas de componentes para este produto
   finalCheckData?: {
     photoCaptured: boolean;
     photoUrl?: string;
