@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useState, ReactNode, useCallback } from "react";
-import { 
-  AppContextType, 
-  Checklist, 
-  ProductionOrder, 
+import {
+  AppContextType,
+  Checklist,
+  ProductionOrder,
   AssemblySession,
   TaskStatus,
   ChecklistTask
 } from "@/types";
+import { getComponentShortagesForProduct } from "@/data/componentData";
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
