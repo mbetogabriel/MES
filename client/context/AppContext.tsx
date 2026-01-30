@@ -322,6 +322,42 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     });
   }, []);
 
+  // Support System Functions
+  const addErrorSolution = useCallback((error: ErrorSolution) => {
+    setErrorSolutions((prev) => [...prev, error]);
+  }, []);
+
+  const updateErrorSolution = useCallback((id: string, updates: Partial<ErrorSolution>) => {
+    setErrorSolutions((prev) =>
+      prev.map((e) => (e.id === id ? { ...e, ...updates, lastReported: new Date() } : e))
+    );
+  }, []);
+
+  const addManual = useCallback((manual: Manual) => {
+    setManuals((prev) => [...prev, manual]);
+  }, []);
+
+  const updateManual = useCallback((id: string, updates: Partial<Manual>) => {
+    setManuals((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, ...updates, updatedAt: new Date() } : m))
+    );
+  }, []);
+
+  const deleteManual = useCallback((id: string) => {
+    setManuals((prev) => prev.filter((m) => m.id !== id));
+  }, []);
+
+  // AI Learning: Find similar errors based on description
+  const findSimilarErrors = useCallback((description: string): ErrorSolution[] => {
+    const lowerDesc = description.toLowerCase();
+    return errorSolutions
+      .filter((error) => {
+        const match = error.description.toLowerCase() + " " + error.errorName.toLowerCase();
+        return match.includes(lowerDesc.substring(0, Math.min(lowerDesc.length, 20)));
+      })
+      .sort((a, b) => b.frequency - a.frequency);
+  }, [errorSolutions]);
+
   const value: AppContextType = {
     currentPage,
     setCurrentPage,
@@ -336,6 +372,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     startAssemblySession,
     completeAssemblyStep,
     updateAssemblyTask,
+    errorSolutions,
+    manuals,
+    addErrorSolution,
+    updateErrorSolution,
+    addManual,
+    updateManual,
+    deleteManual,
+    findSimilarErrors,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
