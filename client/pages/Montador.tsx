@@ -204,6 +204,34 @@ export default function Montador() {
               </p>
             </div>
           </div>
+
+          {/* Component Shortages Alert - Show in Step 1 */}
+          {assemblySession.currentStep === 0 && assemblySession.componentShortages.length > 0 && (
+            <div className="bg-red-50 border-l-4 border-l-red-500 rounded-lg p-4 mb-4">
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 mt-0.5">
+                  <svg className="h-5 w-5 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-sm font-bold text-red-800 mb-2">
+                    ⚠️ Aviso: Componentes em Falta para Esta Montagem
+                  </h3>
+                  <div className="space-y-2">
+                    {assemblySession.componentShortages.map((shortage, idx) => (
+                      <div key={idx} className="text-sm text-red-700 bg-white p-2 rounded">
+                        <span className="font-semibold">{shortage.component}:</span> <span className="font-bold text-red-600">{shortage.missing} unidades</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-red-700 mt-3 italic">
+                    Verifique com o gestor antes de continuar. Use recursos disponíveis se possível.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Steps Tabs */}
