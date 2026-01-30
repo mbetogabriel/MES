@@ -150,6 +150,60 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   ]);
   const [assemblySession, setAssemblySession] = useState<AssemblySession | null>(null);
 
+  // Support System States
+  const [errorSolutions, setErrorSolutions] = useState<ErrorSolution[]>([
+    {
+      id: "error-1",
+      errorName: "Painel não responde",
+      description: "Painel de controle não responde aos comandos",
+      solution: "1. Verificar conexão USB/Serial\n2. Reiniciar o painel\n3. Verificar drivers instalados\n4. Contatar suporte técnico",
+      relatedSteps: ["Iniciar Teste", "Conectar Jiga"],
+      frequency: 5,
+      lastReported: new Date(Date.now() - 86400000),
+    },
+    {
+      id: "error-2",
+      errorName: "Comunicação intermitente",
+      description: "Perda de sinal durante o teste",
+      solution: "1. Verificar cabos de comunicação\n2. Afastar de fontes de interferência\n3. Trocar cabo se danificado\n4. Limpar contatos",
+      relatedSteps: ["Iniciar Teste"],
+      frequency: 3,
+      lastReported: new Date(Date.now() - 172800000),
+    },
+  ]);
+
+  const [manuals, setManuals] = useState<Manual[]>([
+    {
+      id: "manual-1",
+      title: "Como Conectar a Jiga de Testes",
+      content: "Guia passo a passo para conectar o painel na jiga de testes com segurança.",
+      category: "Testes",
+      steps: [
+        "1. Desligar a alimentação da jiga",
+        "2. Alinhar o conector do painel com a entrada da jiga",
+        "3. Inserir lentamente até ouvir o clique de encaixe",
+        "4. Verificar se todos os contatos estão em contato",
+        "5. Ligar a alimentação da jiga",
+      ],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: "manual-2",
+      title: "Interpretando Códigos de Erro",
+      content: "Documentação dos códigos de erro mais comuns e suas soluções.",
+      category: "Testes",
+      steps: [
+        "Erro E001: Comunicação falhou - Verificar conexão",
+        "Erro E002: Timeout - Aumentar tempo de espera ou verificar velocidade",
+        "Erro E003: Falha de memória - Verificar integridade do software",
+        "Erro E004: Fault de hardware - Contatar suporte técnico",
+      ],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+  ]);
+
   const addChecklist = useCallback((checklist: Checklist) => {
     setChecklists((prev) => [...prev, checklist]);
   }, []);
