@@ -3,7 +3,9 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PV_PRODUCTS } from "@/context/AppContext";
-import { Play, Pause, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { SupportChat } from "@/components/SupportChat";
+import { ManualLibrary } from "@/components/ManualLibrary";
+import { Play, Pause, CheckCircle2, XCircle, Clock, Lightbulb, BookOpen } from "lucide-react";
 
 interface TestSession {
   id: string;
