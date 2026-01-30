@@ -62,4 +62,11 @@ const rootElement = document.getElementById("root");
 if (rootElement) {
   const root = createRoot(rootElement);
   root.render(<App />);
+
+  // Handle Vite HMR
+  if (import.meta.hot) {
+    import.meta.hot.accept(() => {
+      root.render(<App />);
+    });
+  }
 }
