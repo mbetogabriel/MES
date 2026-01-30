@@ -84,6 +84,42 @@ export interface DashboardMetric {
   trendLabel: string;
 }
 
+// Support System
+export interface SupportMessage {
+  id: string;
+  type: "user" | "agent";
+  content: string;
+  timestamp: Date;
+}
+
+export interface ErrorSolution {
+  id: string;
+  errorName: string;
+  description: string;
+  solution: string;
+  relatedSteps?: string[];
+  frequency: number; // quantas vezes esse erro foi reportado
+  lastReported: Date;
+}
+
+export interface Manual {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  steps?: string[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface SupportChat {
+  id: string;
+  topic: string;
+  messages: SupportMessage[];
+  relatedError?: ErrorSolution;
+  createdAt: Date;
+}
+
 // App Context Types
 export interface AppContextType {
   // Navigation
@@ -106,4 +142,14 @@ export interface AppContextType {
   startAssemblySession: (pv: string, productName: string) => void;
   completeAssemblyStep: (stepIndex: number) => void;
   updateAssemblyTask: (stepIndex: number, taskId: string, status: TaskStatus) => void;
+
+  // Support System
+  errorSolutions: ErrorSolution[];
+  manuals: Manual[];
+  addErrorSolution: (error: ErrorSolution) => void;
+  updateErrorSolution: (id: string, error: Partial<ErrorSolution>) => void;
+  addManual: (manual: Manual) => void;
+  updateManual: (id: string, manual: Partial<Manual>) => void;
+  deleteManual: (id: string) => void;
+  findSimilarErrors: (description: string) => ErrorSolution[];
 }
