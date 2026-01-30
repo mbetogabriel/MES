@@ -5,7 +5,9 @@ import {
   ProductionOrder,
   AssemblySession,
   TaskStatus,
-  ChecklistTask
+  ChecklistTask,
+  ErrorSolution,
+  Manual
 } from "@/types";
 import { getComponentShortagesForProduct } from "@/data/componentData";
 
