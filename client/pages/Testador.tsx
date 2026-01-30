@@ -30,6 +30,8 @@ export default function Testador() {
   const [invalidPV, setInvalidPV] = useState(false);
   const [stepTimers, setStepTimers] = useState<Record<number, number>>({});
   const [paused, setPaused] = useState(false);
+  const [showSupportChat, setShowSupportChat] = useState(false);
+  const [showManualLibrary, setShowManualLibrary] = useState(false);
 
   // Timer effect
   useEffect(() => {
