@@ -142,6 +142,7 @@ export interface AppContextType {
   startAssemblySession: (pv: string, productName: string) => void;
   completeAssemblyStep: (stepIndex: number) => void;
   updateAssemblyTask: (stepIndex: number, taskId: string, status: TaskStatus) => void;
+  endAssemblySession: () => void;
 
   // Support System
   errorSolutions: ErrorSolution[];
