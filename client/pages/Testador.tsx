@@ -423,6 +423,26 @@ export default function Testador() {
             ))}
           </div>
         </Card>
+
+        {/* Support Chat Modal */}
+        {showSupportChat && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-end sm:justify-center p-4">
+            <Card className="w-full sm:max-w-xl h-[70vh] sm:max-h-96 flex flex-col">
+              <SupportChat
+                testStep={testSession.steps[testSession.currentStep]?.name}
+                onClose={() => setShowSupportChat(false)}
+              />
+            </Card>
+          </div>
+        )}
+
+        {/* Manual Library Modal */}
+        {showManualLibrary && (
+          <ManualLibrary
+            open={showManualLibrary}
+            onClose={() => setShowManualLibrary(false)}
+          />
+        )}
       </div>
     </div>
   );
