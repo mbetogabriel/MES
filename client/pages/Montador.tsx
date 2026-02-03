@@ -370,7 +370,7 @@ export default function Montador() {
             </Button>
             <Button
               onClick={() => {
-                if (isLastStep) {
+                if (assemblySession.currentStep === assemblySession.steps.length - 1) {
                   handleFinishAssembly();
                 } else {
                   completeAssemblyStep(assemblySession.currentStep);
