@@ -61,9 +61,9 @@ export default function Montador() {
   };
 
   const handlePhotoCapture = () => {
-    if (photoDescription && photoFile) {
+    if (photoFile) {
       // Mark the photo task as completed
-      updateAssemblyTask(assemblySession.currentStep, "task-3", "completed");
+      updateAssemblyTask(assemblySession.currentStep, "task-4", "completed");
       setShowPhotoModal(false);
       setPhotoDescription("");
       setPhotoFile(null);
