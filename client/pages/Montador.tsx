@@ -70,6 +70,17 @@ export default function Montador() {
     }
   };
 
+  const handleFinishAssembly = () => {
+    if (isLastStep && currentStepTasks[currentStepTasks.length - 1].status === "completed") {
+      alert(
+        `✅ Montagem finalizada com sucesso!\nProduto: ${assemblySession?.productName}\nTempo total: ${formatTime(stepTimers[0] + stepTimers[1] + stepTimers[2] + stepTimers[3])}`
+      );
+      // Reset the session
+      setStepTimers({});
+      completeAssemblyStep(assemblySession.currentStep);
+    }
+  };
+
   if (!assemblySession) {
     return (
       <div className="min-h-full bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
