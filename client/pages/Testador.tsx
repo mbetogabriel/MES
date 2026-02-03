@@ -436,10 +436,10 @@ export default function Testador() {
           </div>
         )}
 
-        {/* Manual Library Modal */}
+        {/* Manual Library Modal - Uses its own overlay */}
         {showManualLibrary && (
           <ManualLibrary
-            open={showManualLibrary}
+            open={true}
             onClose={() => setShowManualLibrary(false)}
           />
         )}
