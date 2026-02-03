@@ -247,11 +247,34 @@ export default function Testador() {
               </h1>
               <p className="text-sm text-muted-foreground">{testSession.pv}</p>
             </div>
-            <div className="text-right">
-              <p className="text-sm text-muted-foreground mb-1">Tempo desta etapa</p>
-              <p className="text-3xl font-bold text-purple-600 font-mono">
-                {formatTime(stepTimers[testSession.currentStep] || 0)}
-              </p>
+            <div className="flex flex-col items-end gap-4">
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Tempo desta etapa</p>
+                <p className="text-3xl font-bold text-purple-600 font-mono">
+                  {formatTime(stepTimers[testSession.currentStep] || 0)}
+                </p>
+              </div>
+              {/* Support Buttons */}
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => setShowSupportChat(true)}
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                >
+                  <Lightbulb size={16} />
+                  Suporte IA
+                </Button>
+                <Button
+                  onClick={() => setShowManualLibrary(true)}
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                >
+                  <BookOpen size={16} />
+                  Manuais
+                </Button>
+              </div>
             </div>
           </div>
         </div>
