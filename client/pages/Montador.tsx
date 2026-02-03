@@ -269,11 +269,7 @@ export default function Montador() {
             {currentStepTasks.slice(0, isLastStep ? -1 : undefined).map((task, taskIdx) => (
               <div
                 key={task.id}
-                className={`p-4 border-2 rounded-lg transition ${
-                  isLastStep
-                    ? "border-gray-200 bg-gray-50 hover:border-blue-300"
-                    : "border-gray-200 hover:border-blue-300"
-                }`}
+                className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300 transition"
               >
                 <div className="flex items-start gap-4">
                   <button
@@ -284,13 +280,10 @@ export default function Montador() {
                         task.status === "pending" ? "completed" : "pending"
                       )
                     }
-                    disabled={isLastStep}
                     className={`mt-1 flex-shrink-0 w-6 h-6 rounded border-2 flex items-center justify-center transition ${
-                      isLastStep
-                        ? "bg-blue-50 border-blue-300 cursor-not-allowed"
-                        : task.status === "completed"
-                          ? "bg-green-500 border-green-500 cursor-pointer"
-                          : "border-gray-400 hover:border-blue-500 cursor-pointer"
+                      task.status === "completed"
+                        ? "bg-green-500 border-green-500"
+                        : "border-gray-400 hover:border-blue-500"
                     }`}
                   >
                     {task.status === "completed" && (
