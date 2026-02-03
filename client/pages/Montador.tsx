@@ -80,10 +80,11 @@ export default function Montador() {
       alert(
         `✅ Montagem finalizada com sucesso!\nProduto: ${assemblySession.productName}\nTempo total: ${formatTime(totalTime)}`
       );
-      // Reset the session - this will cause assemblySession to become null
+      // End the assembly session
+      endAssemblySession();
       setStepTimers({});
     }
-  }, [assemblySession, stepTimers]);
+  }, [assemblySession, stepTimers, endAssemblySession]);
 
   if (!assemblySession) {
     return (
