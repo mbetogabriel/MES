@@ -70,16 +70,20 @@ export default function Montador() {
     }
   };
 
-  const handleFinishAssembly = () => {
+  const handleFinishAssembly = useCallback(() => {
+    if (!assemblySession) return;
+    const isLastStep = assemblySession.currentStep === assemblySession.steps.length - 1;
+    const currentStepTasks = assemblySession.steps[assemblySession.currentStep].tasks;
+
     if (isLastStep && currentStepTasks[currentStepTasks.length - 1].status === "completed") {
+      const totalTime = Object.values(stepTimers).reduce((a, b) => a + b, 0);
       alert(
-        `✅ Montagem finalizada com sucesso!\nProduto: ${assemblySession?.productName}\nTempo total: ${formatTime(stepTimers[0] + stepTimers[1] + stepTimers[2] + stepTimers[3])}`
+        `✅ Montagem finalizada com sucesso!\nProduto: ${assemblySession.productName}\nTempo total: ${formatTime(totalTime)}`
       );
-      // Reset the session
+      // Reset the session - this will cause assemblySession to become null
       setStepTimers({});
-      completeAssemblyStep(assemblySession.currentStep);
     }
-  };
+  }, [assemblySession, stepTimers]);
 
   if (!assemblySession) {
     return (
