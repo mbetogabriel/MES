@@ -354,7 +354,17 @@ export default function Montador() {
               {paused ? "Retomar" : "Pausar"}
             </Button>
             <Button
-              onClick={() => completeAssemblyStep(assemblySession.currentStep)}
+              onClick={() => {
+                // Mark any remaining pending tasks as completed before advancing
+                if (!isLastStep) {
+                  currentStepTasks.forEach((task) => {
+                    if (task.status === "pending") {
+                      updateAssemblyTask(assemblySession.currentStep, task.id, "completed");
+                    }
+                  });
+                }
+                completeAssemblyStep(assemblySession.currentStep);
+              }}
               disabled={
                 isLastStep
                   ? currentStepTasks[currentStepTasks.length - 1].status !== "completed"
