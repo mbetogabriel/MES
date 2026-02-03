@@ -378,7 +378,9 @@ export default function Montador() {
         </Card>
 
         <p className="text-xs text-center text-muted-foreground">
-          Nota: Todas as tarefas devem ser concluídas antes de prosseguir
+          {isLastStep
+            ? "Nota: Apenas a captura da foto é necessária para finalizar a montagem"
+            : "Nota: Todas as tarefas devem ser concluídas antes de prosseguir"}
         </p>
       </div>
 
