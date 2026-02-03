@@ -365,7 +365,13 @@ export default function Montador() {
               {paused ? "Retomar" : "Pausar"}
             </Button>
             <Button
-              onClick={() => completeAssemblyStep(assemblySession.currentStep)}
+              onClick={() => {
+                if (isLastStep) {
+                  handleFinishAssembly();
+                } else {
+                  completeAssemblyStep(assemblySession.currentStep);
+                }
+              }}
               disabled={
                 isLastStep
                   ? currentStepTasks[currentStepTasks.length - 1].status !== "completed"
