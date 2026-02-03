@@ -310,6 +310,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     });
   }, []);
 
+  const endAssemblySession = useCallback(() => {
+    setAssemblySession(null);
+  }, []);
+
   const updateAssemblyTask = useCallback((stepIndex: number, taskId: string, status: TaskStatus) => {
     setAssemblySession((prev) => {
       if (!prev) return null;
