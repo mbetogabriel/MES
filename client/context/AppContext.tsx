@@ -19,11 +19,38 @@ const CHECKLIST_MODELS: Checklist[] = [
     id: "model-1",
     name: "Montagem de Motor XYZ",
     description: "Checklist para montagem do motor modelo XYZ-2000",
-    tasks: [
-      { id: "t1", title: "Verificar base do motor", status: "pending", estimatedTime: 5 },
-      { id: "t2", title: "Instalar eixo principal", status: "pending", estimatedTime: 10 },
-      { id: "t3", title: "Colocar rolamentos", status: "pending", estimatedTime: 8 },
-      { id: "t4", title: "Reaperto de parafusos", status: "pending", estimatedTime: 5 },
+    type: "montagem",
+    steps: [
+      {
+        id: "step-1",
+        title: "Preparação",
+        description: "Preparação dos materiais e ferramentas",
+        order: 0,
+        tasks: [
+          { id: "t1", title: "Verificar base do motor", status: "pending", estimatedTime: 5 },
+          { id: "t2", title: "Reunir ferramentas necessárias", status: "pending", estimatedTime: 3 },
+        ],
+      },
+      {
+        id: "step-2",
+        title: "Montagem",
+        description: "Montagem dos componentes principais",
+        order: 1,
+        tasks: [
+          { id: "t3", title: "Instalar eixo principal", status: "pending", estimatedTime: 10 },
+          { id: "t4", title: "Colocar rolamentos", status: "pending", estimatedTime: 8 },
+        ],
+      },
+      {
+        id: "step-3",
+        title: "Finalização",
+        description: "Finalização e verificação",
+        order: 2,
+        tasks: [
+          { id: "t5", title: "Reaperto de parafusos", status: "pending", estimatedTime: 5 },
+          { id: "t6", title: "Inspeção final", status: "pending", estimatedTime: 4 },
+        ],
+      },
     ],
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -33,11 +60,38 @@ const CHECKLIST_MODELS: Checklist[] = [
     id: "model-2",
     name: "Montagem de Painel Elétrico ABC",
     description: "Checklist para montagem do painel elétrico ABC-45",
-    tasks: [
-      { id: "t1", title: "Preparar painel base", status: "pending", estimatedTime: 8 },
-      { id: "t2", title: "Instalar controles", status: "pending", estimatedTime: 15 },
-      { id: "t3", title: "Conectar cabos elétricos", status: "pending", estimatedTime: 12 },
-      { id: "t4", title: "Testar funcionamento inicial", status: "pending", estimatedTime: 10 },
+    type: "montagem",
+    steps: [
+      {
+        id: "step-1",
+        title: "Preparação",
+        description: "Preparar base e componentes",
+        order: 0,
+        tasks: [
+          { id: "t1", title: "Preparar painel base", status: "pending", estimatedTime: 8 },
+          { id: "t2", title: "Verificar documentação", status: "pending", estimatedTime: 2 },
+        ],
+      },
+      {
+        id: "step-2",
+        title: "Montagem",
+        description: "Instalação de controles e cabos",
+        order: 1,
+        tasks: [
+          { id: "t3", title: "Instalar controles", status: "pending", estimatedTime: 15 },
+          { id: "t4", title: "Conectar cabos elétricos", status: "pending", estimatedTime: 12 },
+        ],
+      },
+      {
+        id: "step-3",
+        title: "Teste Final",
+        description: "Testes e validação",
+        order: 2,
+        tasks: [
+          { id: "t5", title: "Testar funcionamento inicial", status: "pending", estimatedTime: 10 },
+          { id: "t6", title: "Registrar resultados", status: "pending", estimatedTime: 3 },
+        ],
+      },
     ],
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -47,11 +101,38 @@ const CHECKLIST_MODELS: Checklist[] = [
     id: "model-3",
     name: "Teste de Funcionalidade Padrão",
     description: "Checklist de testes padrão de funcionalidade",
-    tasks: [
-      { id: "t1", title: "Teste de energização", status: "pending", estimatedTime: 5 },
-      { id: "t2", title: "Teste de operação", status: "pending", estimatedTime: 10 },
-      { id: "t3", title: "Verificação de segurança", status: "pending", estimatedTime: 8 },
-      { id: "t4", title: "Registro de resultados", status: "pending", estimatedTime: 3 },
+    type: "teste",
+    steps: [
+      {
+        id: "step-1",
+        title: "Testes Iniciais",
+        description: "Verificações de segurança",
+        order: 0,
+        tasks: [
+          { id: "t1", title: "Verificação visual", status: "pending", estimatedTime: 3 },
+          { id: "t2", title: "Teste de isolamento", status: "pending", estimatedTime: 5 },
+        ],
+      },
+      {
+        id: "step-2",
+        title: "Testes Funcionais",
+        description: "Testes de operação",
+        order: 1,
+        tasks: [
+          { id: "t3", title: "Teste de energização", status: "pending", estimatedTime: 5 },
+          { id: "t4", title: "Teste de operação", status: "pending", estimatedTime: 10 },
+        ],
+      },
+      {
+        id: "step-3",
+        title: "Verificação Final",
+        description: "Validação de segurança",
+        order: 2,
+        tasks: [
+          { id: "t5", title: "Verificação de segurança", status: "pending", estimatedTime: 8 },
+          { id: "t6", title: "Registro de resultados", status: "pending", estimatedTime: 3 },
+        ],
+      },
     ],
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -61,11 +142,38 @@ const CHECKLIST_MODELS: Checklist[] = [
     id: "model-4",
     name: "Montagem de Unidade Controle",
     description: "Checklist para montagem da unidade de controle UC-100",
-    tasks: [
-      { id: "t1", title: "Preparar chassis", status: "pending", estimatedTime: 7 },
-      { id: "t2", title: "Instalar processador", status: "pending", estimatedTime: 10 },
-      { id: "t3", title: "Conectar interfaces", status: "pending", estimatedTime: 12 },
-      { id: "t4", title: "Validar comunicação", status: "pending", estimatedTime: 8 },
+    type: "montagem",
+    steps: [
+      {
+        id: "step-1",
+        title: "Preparação",
+        description: "Preparar materiais",
+        order: 0,
+        tasks: [
+          { id: "t1", title: "Preparar chassis", status: "pending", estimatedTime: 7 },
+          { id: "t2", title: "Verificar componentes", status: "pending", estimatedTime: 3 },
+        ],
+      },
+      {
+        id: "step-2",
+        title: "Montagem",
+        description: "Instalação dos componentes",
+        order: 1,
+        tasks: [
+          { id: "t3", title: "Instalar processador", status: "pending", estimatedTime: 10 },
+          { id: "t4", title: "Conectar interfaces", status: "pending", estimatedTime: 12 },
+        ],
+      },
+      {
+        id: "step-3",
+        title: "Validação",
+        description: "Testes de validação",
+        order: 2,
+        tasks: [
+          { id: "t5", title: "Validar comunicação", status: "pending", estimatedTime: 8 },
+          { id: "t6", title: "Teste de desempenho", status: "pending", estimatedTime: 6 },
+        ],
+      },
     ],
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -75,11 +183,38 @@ const CHECKLIST_MODELS: Checklist[] = [
     id: "model-5",
     name: "Teste de Segurança Elétrica",
     description: "Checklist de testes de segurança elétrica",
-    tasks: [
-      { id: "t1", title: "Verificação de isolamento", status: "pending", estimatedTime: 10 },
-      { id: "t2", title: "Teste de terra", status: "pending", estimatedTime: 8 },
-      { id: "t3", title: "Teste de corrente", status: "pending", estimatedTime: 10 },
-      { id: "t4", title: "Certificação de segurança", status: "pending", estimatedTime: 5 },
+    type: "teste",
+    steps: [
+      {
+        id: "step-1",
+        title: "Preparação",
+        description: "Verificação inicial",
+        order: 0,
+        tasks: [
+          { id: "t1", title: "Verificação visual", status: "pending", estimatedTime: 5 },
+          { id: "t2", title: "Preparar equipamento de teste", status: "pending", estimatedTime: 5 },
+        ],
+      },
+      {
+        id: "step-2",
+        title: "Testes Elétricos",
+        description: "Testes de segurança",
+        order: 1,
+        tasks: [
+          { id: "t3", title: "Verificação de isolamento", status: "pending", estimatedTime: 10 },
+          { id: "t4", title: "Teste de terra", status: "pending", estimatedTime: 8 },
+        ],
+      },
+      {
+        id: "step-3",
+        title: "Finalização",
+        description: "Certificação e registro",
+        order: 2,
+        tasks: [
+          { id: "t5", title: "Teste de corrente", status: "pending", estimatedTime: 10 },
+          { id: "t6", title: "Certificação de segurança", status: "pending", estimatedTime: 5 },
+        ],
+      },
     ],
     createdAt: new Date(),
     updatedAt: new Date(),
