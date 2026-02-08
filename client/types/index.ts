@@ -13,11 +13,20 @@ export interface ChecklistTask {
   completedAt?: Date;
 }
 
+export interface ChecklistStep {
+  id: string;
+  title: string;
+  description: string;
+  tasks: ChecklistTask[];
+  order: number;
+}
+
 export interface Checklist {
   id: string;
   name: string;
   description: string;
-  tasks: ChecklistTask[];
+  type: "montagem" | "teste"; // tipo de checklist
+  steps: ChecklistStep[];
   createdAt: Date;
   updatedAt: Date;
   isModel: boolean;
