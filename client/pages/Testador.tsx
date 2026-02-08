@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
+import { useApp } from "@/context/AppContext";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PV_PRODUCTS } from "@/context/AppContext";
+import { PV_PRODUCTS, ASSEMBLERS } from "@/context/AppContext";
 import { SupportChat } from "@/components/SupportChat";
 import { ManualLibrary } from "@/components/ManualLibrary";
-import { Play, Pause, CheckCircle2, XCircle, Clock, Lightbulb, BookOpen } from "lucide-react";
+import { Play, Pause, CheckCircle2, XCircle, Clock, Lightbulb, BookOpen, Search } from "lucide-react";
 
 interface TestSession {
   id: string;
