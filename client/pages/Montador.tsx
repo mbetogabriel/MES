@@ -139,77 +139,167 @@ export default function Montador() {
                 </select>
               </div>
 
-              {/* Panel/PV Selection */}
-              <div className="border-t border-border pt-6">
-                <p className="text-sm font-medium text-foreground mb-4">
-                  Escolha um Painel ou Insira o PV
-                </p>
+              {/* Programmed Orders */}
+              {selectedAssembler && (
+                <div className="border-t border-border pt-6">
+                  {assemblerOrders.length > 0 ? (
+                    <>
+                      <p className="text-sm font-medium text-foreground mb-4">
+                        📋 Montagens Programadas para {selectedAssembler}
+                      </p>
 
-                {/* Quick Panel Selection */}
-                <div className="grid grid-cols-1 gap-2 mb-4">
-                  {Object.entries(PV_PRODUCTS).map(([pv, product]) => (
-                    <button
-                      key={pv}
-                      onClick={() => {
-                        setPvInput(pv);
-                        setInvalidPV(false);
-                      }}
-                      className={`text-left p-3 rounded-lg border-2 transition ${
-                        pvInput === pv
-                          ? "border-blue-500 bg-blue-50"
-                          : "border-gray-200 hover:border-blue-300 bg-white"
-                      }`}
-                    >
-                      <span className="font-semibold text-sm text-foreground">{pv}</span>
-                      <p className="text-sm text-muted-foreground">{product}</p>
-                    </button>
-                  ))}
-                </div>
-
-                {/* Or Manual PV Entry */}
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-border"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-2 bg-white text-muted-foreground">OU</span>
-                  </div>
-                </div>
-
-                <div className="mt-6">
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Código PV
-                  </label>
-                  <Input
-                    placeholder="Ex: PV-2023-00123"
-                    value={pvInput}
-                    onChange={(e) => {
-                      setPvInput(e.target.value.toUpperCase());
-                      setInvalidPV(false);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        handleValidatePV();
-                      }
-                    }}
-                    className={invalidPV ? "border-red-500" : ""}
-                  />
-                  {invalidPV && (
-                    <p className="text-red-600 text-sm mt-2">
-                      PV inválido. Verifique e tente novamente.
-                    </p>
+                      <div className="space-y-2 max-h-96 overflow-y-auto">
+                        {assemblerOrders.map((order, idx) => (
+                          <button
+                            key={order.id}
+                            onClick={() => handleStartOrder(order.pv)}
+                            className="w-full text-left p-4 rounded-lg border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all group"
+                          >
+                            <div className="flex items-start justify-between mb-2">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <span className="font-bold text-lg text-blue-600">
+                                    #{idx + 1}
+                                  </span>
+                                  <span className="font-semibold text-foreground">
+                                    {order.id.replace("order-", "ORD-")}
+                                  </span>
+                                </div>
+                                <p className="text-sm font-medium text-foreground">
+                                  {order.productName}
+                                </p>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  {order.pv}
+                                </p>
+                              </div>
+                              <div className="text-right">
+                                <span
+                                  className={`inline-block px-2 py-1 rounded-full text-xs font-medium text-white ${
+                                    order.status === "planning"
+                                      ? "bg-blue-500"
+                                      : order.status === "assembly"
+                                        ? "bg-orange-500"
+                                        : order.status === "testing"
+                                          ? "bg-purple-500"
+                                          : "bg-green-500"
+                                  }`}
+                                >
+                                  {order.status === "planning"
+                                    ? "Planejamento"
+                                    : order.status === "assembly"
+                                      ? "Montagem"
+                                      : order.status === "testing"
+                                        ? "Testes"
+                                        : "Finalização"}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between text-xs text-muted-foreground">
+                              <span>Pedido: {order.salesOrder}</span>
+                              <span>Qtd: {order.quantity}</span>
+                            </div>
+                            <div className="mt-2 text-right group-hover:text-blue-600 font-medium text-sm transition">
+                              Clique para iniciar →
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="p-6 bg-blue-50 rounded-lg border border-blue-200 text-center">
+                      <p className="text-blue-700 font-medium">
+                        ✅ Nenhuma montagem programada
+                      </p>
+                      <p className="text-blue-600 text-sm mt-1">
+                        Verifique mais tarde ou com o gestor
+                      </p>
+                    </div>
                   )}
                 </div>
-              </div>
+              )}
+
+              {/* Manual PV Entry - Fallback when no assembler selected */}
+              {!selectedAssembler && (
+                <div className="border-t border-border pt-6">
+                  <p className="text-sm font-medium text-foreground mb-4">
+                    Ou selecione um Painel
+                  </p>
+
+                  <div className="grid grid-cols-1 gap-2 mb-4">
+                    {Object.entries(PV_PRODUCTS).map(([pv, product]) => (
+                      <button
+                        key={pv}
+                        onClick={() => {
+                          setPvInput(pv);
+                          setInvalidPV(false);
+                        }}
+                        className={`text-left p-3 rounded-lg border-2 transition ${
+                          pvInput === pv
+                            ? "border-blue-500 bg-blue-50"
+                            : "border-gray-200 hover:border-blue-300 bg-white"
+                        }`}
+                      >
+                        <span className="font-semibold text-sm text-foreground">{pv}</span>
+                        <p className="text-sm text-muted-foreground">{product}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Start Button */}
-              <Button
-                onClick={handleValidatePV}
-                disabled={!pvInput || !selectedAssembler}
-                className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-lg font-semibold"
-              >
-                Iniciar Montagem
-              </Button>
+              {assemblerOrders.length === 0 && selectedAssembler && (
+                <Button
+                  onClick={handleValidatePV}
+                  disabled={!pvInput || !selectedAssembler}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-lg font-semibold"
+                >
+                  Iniciar Montagem Manual
+                </Button>
+              )}
+              {!selectedAssembler && (
+                <div>
+                  <div className="relative mt-6 mb-6">
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-border"></div>
+                    </div>
+                    <div className="relative flex justify-center text-sm">
+                      <span className="px-2 bg-white text-muted-foreground">OU insira manualmente</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Código PV
+                    </label>
+                    <Input
+                      placeholder="Ex: PV-2023-00123"
+                      value={pvInput}
+                      onChange={(e) => {
+                        setPvInput(e.target.value.toUpperCase());
+                        setInvalidPV(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          handleValidatePV();
+                        }
+                      }}
+                      className={invalidPV ? "border-red-500" : ""}
+                    />
+                    {invalidPV && (
+                      <p className="text-red-600 text-sm mt-2">
+                        PV inválido. Verifique e tente novamente.
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    onClick={handleValidatePV}
+                    disabled={!pvInput || !selectedAssembler}
+                    className="w-full mt-4 bg-green-600 hover:bg-green-700 text-white h-12 text-lg font-semibold"
+                  >
+                    Iniciar Montagem
+                  </Button>
+                </div>
+              )}
             </div>
           </Card>
         </div>
