@@ -30,6 +30,7 @@ export default function Gestor() {
   const [showDeleteDialog, setShowDeleteDialog] = useState<string | null>(null);
   const [showEditDialog, setShowEditDialog] = useState<Checklist | null>(null);
   const [showNewDialog, setShowNewDialog] = useState(false);
+  const [creationStep, setCreationStep] = useState<"info" | "tasks" | "review">("info");
 
   // Form states
   const [formData, setFormData] = useState({
