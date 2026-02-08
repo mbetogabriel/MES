@@ -74,6 +74,14 @@ export default function Montador() {
         })
     : [];
 
+  // Filtrar por busca
+  const filteredAssemblerOrders = assemblerOrders.filter(
+    (o) =>
+      o.productName.toLowerCase().includes(searchInput.toLowerCase()) ||
+      o.pv.toLowerCase().includes(searchInput.toLowerCase()) ||
+      o.id.toLowerCase().includes(searchInput.toLowerCase())
+  );
+
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
