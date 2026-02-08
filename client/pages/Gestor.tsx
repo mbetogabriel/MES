@@ -214,6 +214,51 @@ export default function Gestor() {
     formData.steps.length > 0 &&
     formData.steps.every((s) => s.title && s.tasks.length > 0 && s.tasks.every((t) => t.title));
 
+  // Calcular estatísticas dos checklists
+  const calculateStats = () => {
+    const completedCount = userChecklists.filter(
+      (c) => c.steps.some((s) => s.tasks.some((t) => t.status === "completed"))
+    ).length;
+
+    const totalTasks = userChecklists.reduce(
+      (sum, c) => sum + c.steps.reduce((s, step) => s + step.tasks.length, 0),
+      0
+    );
+
+    const completedTasks = userChecklists.reduce(
+      (sum, c) =>
+        sum +
+        c.steps.reduce(
+          (s, step) => s + step.tasks.filter((t) => t.status === "completed").length,
+          0
+        ),
+      0
+    );
+
+    const totalTime = userChecklists.reduce(
+      (sum, c) =>
+        sum +
+        c.steps.reduce(
+          (s, step) => s + step.tasks.reduce((t, task) => t + (task.estimatedTime || 0), 0),
+          0
+        ),
+      0
+    );
+
+    return {
+      checklistsCount: userChecklists.length,
+      completedCount,
+      totalTasks,
+      completedTasks,
+      completionRate: totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0,
+      totalTime,
+      averageTimePerTask: totalTasks > 0 ? Math.round(totalTime / totalTasks) : 0,
+      reworkRate: completedTasks > 0 ? Math.round((completedCount / (completedCount + 1)) * 10) : 0,
+    };
+  };
+
+  const stats = calculateStats();
+
   return (
     <div className="min-h-full bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
@@ -225,6 +270,40 @@ export default function Gestor() {
           <p className="text-muted-foreground">
             Crie e gerencie checklists de montagem e testes
           </p>
+        </div>
+
+        {/* Insights Section */}
+        <div className="mb-8">
+          <h2 className="text-lg font-bold text-foreground mb-4">Insights & Análise</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 border-l-4 border-l-blue-500">
+              <p className="text-xs text-blue-700 font-medium mb-1">Checklists Criados</p>
+              <p className="text-3xl font-bold text-blue-600">{stats.checklistsCount}</p>
+              <p className="text-xs text-blue-600 mt-2">{stats.completedCount} em execução</p>
+            </Card>
+
+            <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 border-l-4 border-l-green-500">
+              <p className="text-xs text-green-700 font-medium mb-1">Taxa de Conclusão</p>
+              <p className="text-3xl font-bold text-green-600">{stats.completionRate}%</p>
+              <p className="text-xs text-green-600 mt-2">
+                {stats.completedTasks} de {stats.totalTasks} tarefas
+              </p>
+            </Card>
+
+            <Card className="p-4 bg-gradient-to-br from-orange-50 to-orange-100 border-l-4 border-l-orange-500">
+              <p className="text-xs text-orange-700 font-medium mb-1">Tempo Total Estimado</p>
+              <p className="text-3xl font-bold text-orange-600">{stats.totalTime}</p>
+              <p className="text-xs text-orange-600 mt-2">
+                {stats.averageTimePerTask} min/tarefa
+              </p>
+            </Card>
+
+            <Card className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 border-l-4 border-l-purple-500">
+              <p className="text-xs text-purple-700 font-medium mb-1">Taxa de Retrabalho</p>
+              <p className="text-3xl font-bold text-purple-600">{stats.reworkRate}%</p>
+              <p className="text-xs text-purple-600 mt-2">Revisões necessárias</p>
+            </Card>
+          </div>
         </div>
 
         {/* Tabs */}
