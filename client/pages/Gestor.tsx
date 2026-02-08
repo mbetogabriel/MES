@@ -115,6 +115,7 @@ export default function Gestor() {
       tasks: model.tasks.map((t) => ({ ...t, status: "pending" as const })),
     });
     setShowNewDialog(true);
+    setCreationStep("review");
     setActiveTab("new");
   };
 
