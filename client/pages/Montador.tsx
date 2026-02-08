@@ -16,6 +16,7 @@ import { Play, Pause, CheckCircle2, Clock, Camera, X, Search } from "lucide-reac
 export default function Montador() {
   const { assemblySession, startAssemblySession, completeAssemblyStep, updateAssemblyTask, endAssemblySession, orders } = useApp();
   const [pvInput, setPvInput] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [selectedAssembler, setSelectedAssembler] = useState("");
   const [invalidPV, setInvalidPV] = useState(false);
   const [stepTimers, setStepTimers] = useState<Record<number, number>>({});
