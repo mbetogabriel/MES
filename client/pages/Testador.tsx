@@ -188,76 +188,194 @@ export default function Testador() {
 
           <Card className="p-8 bg-white">
             <div className="space-y-6">
-              {/* Panel Selection */}
+              {/* Tester Selection */}
               <div>
-                <p className="text-sm font-medium text-foreground mb-4">
-                  Escolha um Painel para Testar
-                </p>
-
-                <div className="grid grid-cols-1 gap-2 mb-6">
-                  {Object.entries(PV_PRODUCTS).map(([pv, product]) => (
-                    <button
-                      key={pv}
-                      onClick={() => {
-                        setPvInput(pv);
-                        setInvalidPV(false);
-                      }}
-                      className={`text-left p-3 rounded-lg border-2 transition ${
-                        pvInput === pv
-                          ? "border-purple-500 bg-purple-50"
-                          : "border-gray-200 hover:border-purple-300 bg-white"
-                      }`}
-                    >
-                      <span className="font-semibold text-sm text-foreground">{pv}</span>
-                      <p className="text-sm text-muted-foreground">{product}</p>
-                    </button>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Selecione o Testador *
+                </label>
+                <select
+                  value={selectedTester}
+                  onChange={(e) => setSelectedTester(e.target.value)}
+                  className="w-full px-4 py-2 border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                >
+                  <option value="">-- Escolha um testador --</option>
+                  {ASSEMBLERS.map((assembler) => (
+                    <option key={assembler} value={assembler}>
+                      {assembler}
+                    </option>
                   ))}
-                </div>
-
-                {/* Or Manual PV Entry */}
-                <div className="relative mb-6">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-border"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-2 bg-white text-muted-foreground">OU</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Buscar por PV
-                  </label>
-                  <Input
-                    placeholder="Ex: PV-2023-00123"
-                    value={pvInput}
-                    onChange={(e) => {
-                      setPvInput(e.target.value.toUpperCase());
-                      setInvalidPV(false);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        handleValidatePV();
-                      }
-                    }}
-                    className={invalidPV ? "border-red-500" : ""}
-                  />
-                  {invalidPV && (
-                    <p className="text-red-600 text-sm mt-2">
-                      PV inválido. Verifique e tente novamente.
-                    </p>
-                  )}
-                </div>
+                </select>
               </div>
 
+              {/* Search Bar */}
+              {selectedTester && (
+                <div>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-3 text-muted-foreground" size={18} />
+                    <Input
+                      placeholder="Buscar por produto, PV ou ordem..."
+                      value={searchInput}
+                      onChange={(e) => setSearchInput(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Programmed Tests */}
+              {selectedTester && (
+                <div className="border-t border-border pt-6">
+                  {filteredOrders.length > 0 ? (
+                    <>
+                      <p className="text-sm font-medium text-foreground mb-4">
+                        🧪 Testes Programados para {selectedTester} ({filteredOrders.length})
+                      </p>
+
+                      <div className="space-y-2 max-h-96 overflow-y-auto">
+                        {filteredOrders.map((order, idx) => (
+                          <button
+                            key={order.id}
+                            onClick={() => handleStartOrder(order.pv)}
+                            className="w-full text-left p-4 rounded-lg border-2 border-gray-200 hover:border-purple-500 hover:bg-purple-50 transition-all group"
+                          >
+                            <div className="flex items-start justify-between mb-2">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <span className="font-bold text-lg text-purple-600">
+                                    #{idx + 1}
+                                  </span>
+                                  <span className="font-semibold text-foreground">
+                                    {order.id.replace("order-", "ORD-")}
+                                  </span>
+                                </div>
+                                <p className="text-sm font-medium text-foreground">
+                                  {order.productName}
+                                </p>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  {order.pv}
+                                </p>
+                              </div>
+                              <div className="text-right">
+                                <span className="inline-block px-2 py-1 rounded-full text-xs font-medium text-white bg-purple-500">
+                                  Testes
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between text-xs text-muted-foreground">
+                              <span>Pedido: {order.salesOrder}</span>
+                              <span>Qtd: {order.quantity}</span>
+                            </div>
+                            <div className="mt-2 text-right group-hover:text-purple-600 font-medium text-sm transition">
+                              Clique para iniciar →
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  ) : testerOrders.length === 0 ? (
+                    <div className="p-6 bg-purple-50 rounded-lg border border-purple-200 text-center">
+                      <p className="text-purple-700 font-medium">
+                        ✅ Nenhum teste programado
+                      </p>
+                      <p className="text-purple-600 text-sm mt-1">
+                        Verifique mais tarde ou com o gestor
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="p-6 bg-blue-50 rounded-lg border border-blue-200 text-center">
+                      <p className="text-blue-700 font-medium">
+                        🔍 Nenhum resultado encontrado
+                      </p>
+                      <p className="text-blue-600 text-sm mt-1">
+                        Tente outra busca
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Fallback: Manual PV Entry */}
+              {!selectedTester && (
+                <div className="border-t border-border pt-6">
+                  <p className="text-sm font-medium text-foreground mb-4">
+                    Ou Selecione um Painel
+                  </p>
+
+                  <div className="grid grid-cols-1 gap-2 mb-4">
+                    {Object.entries(PV_PRODUCTS).map(([pv, product]) => (
+                      <button
+                        key={pv}
+                        onClick={() => {
+                          setPvInput(pv);
+                          setInvalidPV(false);
+                        }}
+                        className={`text-left p-3 rounded-lg border-2 transition ${
+                          pvInput === pv
+                            ? "border-purple-500 bg-purple-50"
+                            : "border-gray-200 hover:border-purple-300 bg-white"
+                        }`}
+                      >
+                        <span className="font-semibold text-sm text-foreground">{pv}</span>
+                        <p className="text-sm text-muted-foreground">{product}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Start Button */}
-              <Button
-                onClick={handleValidatePV}
-                disabled={!pvInput}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white h-12 text-lg font-semibold"
-              >
-                Iniciar Teste
-              </Button>
+              {filteredOrders.length === 0 && selectedTester && (
+                <Button
+                  onClick={handleValidatePV}
+                  disabled={!pvInput}
+                  className="w-full bg-purple-600 hover:bg-purple-700 text-white h-12 text-lg font-semibold"
+                >
+                  Iniciar Teste Manual
+                </Button>
+              )}
+              {!selectedTester && (
+                <div>
+                  <div className="relative my-6">
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-border"></div>
+                    </div>
+                    <div className="relative flex justify-center text-sm">
+                      <span className="px-2 bg-white text-muted-foreground">OU insira manualmente</span>
+                    </div>
+                  </div>
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Buscar por PV
+                    </label>
+                    <Input
+                      placeholder="Ex: PV-2023-00123"
+                      value={pvInput}
+                      onChange={(e) => {
+                        setPvInput(e.target.value.toUpperCase());
+                        setInvalidPV(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          handleValidatePV();
+                        }
+                      }}
+                      className={invalidPV ? "border-red-500" : ""}
+                    />
+                    {invalidPV && (
+                      <p className="text-red-600 text-sm mt-2">
+                        PV inválido. Verifique e tente novamente.
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    onClick={handleValidatePV}
+                    disabled={!pvInput}
+                    className="w-full bg-purple-600 hover:bg-purple-700 text-white h-12 text-lg font-semibold"
+                  >
+                    Iniciar Teste
+                  </Button>
+                </div>
+              )}
             </div>
           </Card>
         </div>
