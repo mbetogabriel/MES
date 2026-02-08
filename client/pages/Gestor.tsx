@@ -126,6 +126,11 @@ export default function Gestor() {
         { id: "1", title: "", status: "pending" as TaskStatus, estimatedTime: 5 },
       ] as ChecklistTask[],
     });
+    setCreationStep("info");
+  };
+
+  const handleNextStep = (nextStep: "info" | "tasks" | "review") => {
+    setCreationStep(nextStep);
   };
 
   return (
