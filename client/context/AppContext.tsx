@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, ReactNode, useCallback } fr
 import {
   AppContextType,
   Checklist,
+  ChecklistStep,
   ProductionOrder,
   AssemblySession,
   TaskStatus,
