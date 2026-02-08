@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { PV_PRODUCTS, ASSEMBLERS } from "@/context/AppContext";
-import { Play, Pause, CheckCircle2, Clock, Camera, X } from "lucide-react";
+import { Play, Pause, CheckCircle2, Clock, Camera, X, Search } from "lucide-react";
 
 export default function Montador() {
   const { assemblySession, startAssemblySession, completeAssemblyStep, updateAssemblyTask, endAssemblySession, orders } = useApp();
