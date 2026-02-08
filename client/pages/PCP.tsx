@@ -274,6 +274,129 @@ export default function PCP() {
             </table>
           </div>
         </Card>
+
+        {/* New Order Dialog */}
+        <Dialog open={showNewOrderDialog} onOpenChange={setShowNewOrderDialog}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Criar Novo Comando de Produção</DialogTitle>
+              <DialogDescription>
+                Adicione uma nova ordem de produção ao sistema
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Código PV *
+                </label>
+                <select
+                  value={newOrderForm.pv}
+                  onChange={(e) =>
+                    setNewOrderForm({ ...newOrderForm, pv: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-white text-sm"
+                >
+                  <option value="">Selecione um PV</option>
+                  {Object.entries(PV_PRODUCTS).map(([pv, name]) => (
+                    <option key={pv} value={pv}>
+                      {pv} - {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Pedido de Vendas *
+                </label>
+                <Input
+                  placeholder="ex: PED-2024-001"
+                  value={newOrderForm.salesOrder}
+                  onChange={(e) =>
+                    setNewOrderForm({ ...newOrderForm, salesOrder: e.target.value })
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Quantidade
+                </label>
+                <Input
+                  type="number"
+                  min="1"
+                  value={newOrderForm.quantity}
+                  onChange={(e) =>
+                    setNewOrderForm({
+                      ...newOrderForm,
+                      quantity: Number(e.target.value),
+                    })
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Modelo de Checklist
+                </label>
+                <select
+                  value={newOrderForm.checklistModel}
+                  onChange={(e) =>
+                    setNewOrderForm({
+                      ...newOrderForm,
+                      checklistModel: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-white text-sm"
+                >
+                  <option value="">Nenhum</option>
+                  {CHECKLIST_MODELS_LIST.map((model) => (
+                    <option key={model} value={model}>
+                      {model}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Montador Responsável
+                </label>
+                <select
+                  value={newOrderForm.assembler}
+                  onChange={(e) =>
+                    setNewOrderForm({ ...newOrderForm, assembler: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-white text-sm"
+                >
+                  <option value="">Não atribuído</option>
+                  {ASSEMBLERS.map((assembler) => (
+                    <option key={assembler} value={assembler}>
+                      {assembler}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex gap-3 pt-4 border-t border-border">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowNewOrderDialog(false)}
+                  className="flex-1"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  onClick={handleCreateOrder}
+                  className="flex-1 bg-green-600 hover:bg-green-700"
+                >
+                  Criar Comando
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
