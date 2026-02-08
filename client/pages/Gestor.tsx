@@ -323,7 +323,104 @@ export default function Gestor() {
           </TabsList>
 
           {/* User Checklists Tab */}
-          <TabsContent value="checklists" className="space-y-4 mt-6">
+          <TabsContent value="checklists" className="space-y-6 mt-6">
+            {/* Performance Table */}
+            {userChecklists.length > 0 && (
+              <Card className="p-6">
+                <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+                  <BarChart3 size={20} className="text-blue-600" />
+                  Análise de Desempenho
+                </h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="border-b-2 border-border">
+                      <tr>
+                        <th className="text-left py-3 px-3 font-bold">Checklist</th>
+                        <th className="text-left py-3 px-3 font-bold">Tipo</th>
+                        <th className="text-left py-3 px-3 font-bold">Etapas</th>
+                        <th className="text-left py-3 px-3 font-bold">Tarefas</th>
+                        <th className="text-left py-3 px-3 font-bold">Tempo Est.</th>
+                        <th className="text-left py-3 px-3 font-bold">Conclusão</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {userChecklists.map((checklist) => {
+                        const completedTasks = checklist.steps.reduce(
+                          (sum, s) => sum + s.tasks.filter((t) => t.status === "completed").length,
+                          0
+                        );
+                        const totalTasks = checklist.steps.reduce((sum, s) => sum + s.tasks.length, 0);
+                        const totalTime = checklist.steps.reduce(
+                          (sum, s) => sum + s.tasks.reduce((t, task) => t + (task.estimatedTime || 0), 0),
+                          0
+                        );
+                        const completionRate = Math.round((completedTasks / totalTasks) * 100);
+
+                        return (
+                          <tr key={checklist.id} className="border-b border-border hover:bg-gray-50">
+                            <td className="py-3 px-3">
+                              <div>
+                                <p className="font-medium text-foreground">{checklist.name}</p>
+                                <p className="text-xs text-muted-foreground">{checklist.description}</p>
+                              </div>
+                            </td>
+                            <td className="py-3 px-3">
+                              <span
+                                className={`text-xs px-2 py-1 rounded-full font-medium ${
+                                  checklist.type === "montagem"
+                                    ? "bg-orange-100 text-orange-700"
+                                    : "bg-blue-100 text-blue-700"
+                                }`}
+                              >
+                                {checklist.type === "montagem" ? "Montagem" : "Teste"}
+                              </span>
+                            </td>
+                            <td className="py-3 px-3 text-center font-bold">
+                              {checklist.steps.length}
+                            </td>
+                            <td className="py-3 px-3 text-center">
+                              <div className="flex items-center justify-center gap-1">
+                                <span className="font-bold text-green-600">{completedTasks}</span>
+                                <span className="text-muted-foreground">/</span>
+                                <span className="font-medium text-foreground">{totalTasks}</span>
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 font-mono font-bold text-blue-600">
+                              {totalTime} min
+                            </td>
+                            <td className="py-3 px-3">
+                              <div className="flex items-center gap-2">
+                                <div className="w-16 bg-gray-200 rounded-full h-2">
+                                  <div
+                                    className={`h-full rounded-full transition-all ${
+                                      completionRate >= 75
+                                        ? "bg-green-500"
+                                        : completionRate >= 50
+                                          ? "bg-blue-500"
+                                          : completionRate >= 25
+                                            ? "bg-orange-500"
+                                            : "bg-red-500"
+                                    }`}
+                                    style={{ width: `${completionRate}%` }}
+                                  />
+                                </div>
+                                <span className="text-xs font-bold w-8 text-right">
+                                  {completionRate}%
+                                </span>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* User Checklists Tab - Original Content */}
+          <TabsContent value="checklists-grid" className="space-y-4 mt-6">
             {userChecklists.length === 0 ? (
               <Card className="p-12 text-center">
                 <p className="text-muted-foreground mb-4">
