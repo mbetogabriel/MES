@@ -35,9 +35,18 @@ const STATUS_LABELS = {
 };
 
 export default function PCP() {
-  const { orders, updateOrder } = useApp();
+  const { orders, addOrder, updateOrder } = useApp();
+  const [showNewOrderDialog, setShowNewOrderDialog] = useState(false);
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
   const [selectedAssemblers, setSelectedAssemblers] = useState<Record<string, string>>({});
+
+  const [newOrderForm, setNewOrderForm] = useState({
+    pv: "",
+    salesOrder: "",
+    quantity: 1,
+    checklistModel: "",
+    assembler: "",
+  });
 
   const handleAssignAssembler = (orderId: string, assembler: string) => {
     updateOrder(orderId, { assignedTo: assembler });
