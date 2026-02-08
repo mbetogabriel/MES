@@ -14,7 +14,7 @@ import { PV_PRODUCTS, ASSEMBLERS } from "@/context/AppContext";
 import { Play, Pause, CheckCircle2, Clock, Camera, X } from "lucide-react";
 
 export default function Montador() {
-  const { assemblySession, startAssemblySession, completeAssemblyStep, updateAssemblyTask, endAssemblySession } = useApp();
+  const { assemblySession, startAssemblySession, completeAssemblyStep, updateAssemblyTask, endAssemblySession, orders } = useApp();
   const [pvInput, setPvInput] = useState("");
   const [selectedAssembler, setSelectedAssembler] = useState("");
   const [invalidPV, setInvalidPV] = useState(false);
