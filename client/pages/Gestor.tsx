@@ -21,7 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Copy, Edit2, Trash2, Plus, Check, X, ChevronRight, ChevronLeft } from "lucide-react";
+import { Copy, Edit2, Trash2, Plus, Check, X, ChevronRight, ChevronLeft, BarChart3 } from "lucide-react";
 import { Checklist, ChecklistStep, ChecklistTask, TaskStatus } from "@/types";
 
 interface FormStep {
