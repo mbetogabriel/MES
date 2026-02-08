@@ -26,13 +26,16 @@ interface TestStep {
 }
 
 export default function Testador() {
+  const { orders } = useApp();
   const [testSession, setTestSession] = useState<TestSession | null>(null);
   const [pvInput, setPvInput] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [invalidPV, setInvalidPV] = useState(false);
   const [stepTimers, setStepTimers] = useState<Record<number, number>>({});
   const [paused, setPaused] = useState(false);
   const [showSupportChat, setShowSupportChat] = useState(false);
   const [showManualLibrary, setShowManualLibrary] = useState(false);
+  const [selectedTester, setSelectedTester] = useState("");
 
   // Timer effect
   useEffect(() => {
