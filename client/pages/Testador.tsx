@@ -93,11 +93,37 @@ export default function Testador() {
       };
       setTestSession(newSession);
       setPvInput("");
+      setSearchInput("");
       setInvalidPV(false);
     } else {
       setInvalidPV(true);
     }
   };
+
+  const handleStartOrder = (pv: string) => {
+    setPvInput(pv);
+    setInvalidPV(false);
+  };
+
+  // Filtrar ordens para testes
+  const testerOrders = selectedTester
+    ? orders
+        .filter((o) => o.assignedTo === selectedTester && o.status === "testing")
+        .sort((a, b) => {
+          if (a.status === b.status) {
+            return new Date(a.startedAt || 0).getTime() - new Date(b.startedAt || 0).getTime();
+          }
+          return 0;
+        })
+    : [];
+
+  // Filtrar por busca
+  const filteredOrders = testerOrders.filter(
+    (o) =>
+      o.productName.toLowerCase().includes(searchInput.toLowerCase()) ||
+      o.pv.toLowerCase().includes(searchInput.toLowerCase()) ||
+      o.id.toLowerCase().includes(searchInput.toLowerCase())
+  );
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
