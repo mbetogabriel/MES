@@ -48,11 +48,30 @@ export default function Montador() {
       startAssemblySession(pvInput, productName);
       setPvInput("");
       setInvalidPV(false);
-      setSelectedAssembler("");
     } else {
       setInvalidPV(true);
     }
   };
+
+  const handleStartOrder = (pv: string) => {
+    const productName = PV_PRODUCTS[pv];
+    if (productName) {
+      startAssemblySession(pv, productName);
+      setPvInput("");
+      setInvalidPV(false);
+    }
+  };
+
+  // Filtrar ordens do montador selecionado e ordenar por status/ordem
+  const assemblerOrders = selectedAssembler
+    ? orders
+        .filter((o) => o.assignedTo === selectedAssembler && o.status !== "finalization")
+        .sort((a, b) => {
+          // Ordenar por status: planning > assembly > testing > finalization
+          const statusOrder = { planning: 0, assembly: 1, testing: 2, finalization: 3 };
+          return statusOrder[a.status] - statusOrder[b.status];
+        })
+    : [];
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
