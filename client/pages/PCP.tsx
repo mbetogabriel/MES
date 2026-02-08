@@ -101,13 +101,22 @@ export default function PCP() {
   return (
     <div className="min-h-full bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-2">
-            PCP/Administrador
-          </h1>
-          <p className="text-muted-foreground">
-            Controle de ordens de produção e alocação de recursos
-          </p>
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-2">
+              PCP/Administrador
+            </h1>
+            <p className="text-muted-foreground">
+              Controle de ordens de produção e alocação de recursos
+            </p>
+          </div>
+          <Button
+            onClick={() => setShowNewOrderDialog(true)}
+            className="gap-2 bg-green-600 hover:bg-green-700"
+          >
+            <Plus size={18} />
+            Novo Comando
+          </Button>
         </div>
 
         {/* Summary Stats */}
