@@ -10,8 +10,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ASSEMBLERS, CHECKLIST_MODELS_LIST } from "@/context/AppContext";
-import { Edit2, Check, Pause, Play, Trash2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ASSEMBLERS, CHECKLIST_MODELS_LIST, PV_PRODUCTS } from "@/context/AppContext";
+import { Edit2, Check, Pause, Play, Trash2, Plus } from "lucide-react";
 
 const STATUS_COLORS = {
   planning: "bg-blue-50 border-l-blue-500 text-blue-700",
