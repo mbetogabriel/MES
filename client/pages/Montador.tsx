@@ -148,17 +148,32 @@ export default function Montador() {
                 </select>
               </div>
 
+              {/* Search Bar */}
+              {selectedAssembler && (
+                <div>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-3 text-muted-foreground" size={18} />
+                    <Input
+                      placeholder="Buscar por produto, PV ou ordem..."
+                      value={searchInput}
+                      onChange={(e) => setSearchInput(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+              )}
+
               {/* Programmed Orders */}
               {selectedAssembler && (
                 <div className="border-t border-border pt-6">
-                  {assemblerOrders.length > 0 ? (
+                  {filteredAssemblerOrders.length > 0 ? (
                     <>
                       <p className="text-sm font-medium text-foreground mb-4">
-                        📋 Montagens Programadas para {selectedAssembler}
+                        📋 Montagens Programadas para {selectedAssembler} ({filteredAssemblerOrders.length})
                       </p>
 
                       <div className="space-y-2 max-h-96 overflow-y-auto">
-                        {assemblerOrders.map((order, idx) => (
+                        {filteredAssemblerOrders.map((order, idx) => (
                           <button
                             key={order.id}
                             onClick={() => handleStartOrder(order.pv)}
