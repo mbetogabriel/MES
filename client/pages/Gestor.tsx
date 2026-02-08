@@ -417,10 +417,8 @@ export default function Gestor() {
                 </div>
               </Card>
             )}
-          </TabsContent>
 
-          {/* User Checklists Tab - Original Content */}
-          <TabsContent value="checklists-grid" className="space-y-4 mt-6">
+            {/* Grid View of Checklists */}
             {userChecklists.length === 0 ? (
               <Card className="p-12 text-center">
                 <p className="text-muted-foreground mb-4">
