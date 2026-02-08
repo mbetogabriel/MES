@@ -57,6 +57,42 @@ export default function PCP() {
     updateOrder(orderId, { status: newStatus });
   };
 
+  const handleCreateOrder = () => {
+    if (!newOrderForm.pv || !newOrderForm.salesOrder) {
+      alert("Por favor, preencha o código PV e o pedido de vendas");
+      return;
+    }
+
+    const productName = PV_PRODUCTS[newOrderForm.pv];
+    if (!productName) {
+      alert("Código PV inválido");
+      return;
+    }
+
+    const order = {
+      id: `order-${Date.now()}`,
+      pv: newOrderForm.pv,
+      productName: productName,
+      status: "planning" as const,
+      salesOrder: newOrderForm.salesOrder,
+      checklistModel: newOrderForm.checklistModel || undefined,
+      quantity: newOrderForm.quantity || 1,
+      assignedTo: newOrderForm.assembler || undefined,
+      startedAt: undefined,
+      completedAt: undefined,
+    };
+
+    addOrder(order);
+    setNewOrderForm({
+      pv: "",
+      salesOrder: "",
+      quantity: 1,
+      checklistModel: "",
+      assembler: "",
+    });
+    setShowNewOrderDialog(false);
+  };
+
   const planningOrders = orders.filter((o) => o.status === "planning");
   const assemblyOrders = orders.filter((o) => o.status === "assembly");
   const testingOrders = orders.filter((o) => o.status === "testing");
