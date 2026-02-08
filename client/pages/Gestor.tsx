@@ -696,9 +696,17 @@ export default function Gestor() {
                     <Button
                       onClick={() => setCreationPhase("review")}
                       disabled={!isValidChecklist}
-                      className="flex-1 bg-blue-600 hover:bg-blue-700"
+                      variant="outline"
+                      className="flex-1"
                     >
                       Revisar
+                    </Button>
+                    <Button
+                      onClick={handleSaveChecklist}
+                      disabled={!isValidChecklist}
+                      className="flex-1 bg-green-600 hover:bg-green-700"
+                    >
+                      Concluir Criação
                     </Button>
                   </div>
                 </div>
