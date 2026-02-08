@@ -21,119 +21,198 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Copy, Edit2, Trash2, Plus, Check, X } from "lucide-react";
-import { Checklist, ChecklistTask, TaskStatus } from "@/types";
+import { Copy, Edit2, Trash2, Plus, Check, X, ChevronRight, ChevronLeft } from "lucide-react";
+import { Checklist, ChecklistStep, ChecklistTask, TaskStatus } from "@/types";
+
+interface FormStep {
+  id: string;
+  title: string;
+  description: string;
+  tasks: ChecklistTask[];
+}
+
+interface FormData {
+  name: string;
+  description: string;
+  type: "montagem" | "teste";
+  steps: FormStep[];
+}
 
 export default function Gestor() {
   const { checklists, addChecklist, updateChecklist, deleteChecklist } = useApp();
   const [activeTab, setActiveTab] = useState<"checklists" | "models" | "new">("checklists");
   const [showDeleteDialog, setShowDeleteDialog] = useState<string | null>(null);
   const [showEditDialog, setShowEditDialog] = useState<Checklist | null>(null);
-  const [showNewDialog, setShowNewDialog] = useState(false);
-  const [creationStep, setCreationStep] = useState<"info" | "tasks" | "review">("info");
+  const [creationPhase, setCreationPhase] = useState<"type" | "info" | "steps" | "review">("type");
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
 
-  // Form states
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormData>({
     name: "",
     description: "",
-    tasks: [
-      { id: "1", title: "", status: "pending" as TaskStatus, estimatedTime: 5 },
-    ] as ChecklistTask[],
+    type: "montagem",
+    steps: [
+      {
+        id: `step-${Date.now()}`,
+        title: "",
+        description: "",
+        tasks: [{ id: "1", title: "", status: "pending" as TaskStatus, estimatedTime: 5 }],
+      },
+    ],
   });
 
   const models = checklists.filter((c) => c.isModel);
   const userChecklists = checklists.filter((c) => !c.isModel);
 
-  const handleAddTask = () => {
+  const resetForm = () => {
     setFormData({
-      ...formData,
-      tasks: [
-        ...formData.tasks,
+      name: "",
+      description: "",
+      type: "montagem",
+      steps: [
         {
-          id: String(Date.now()),
+          id: `step-${Date.now()}`,
           title: "",
-          status: "pending" as TaskStatus,
-          estimatedTime: 5,
+          description: "",
+          tasks: [{ id: "1", title: "", status: "pending" as TaskStatus, estimatedTime: 5 }],
         },
-      ] as ChecklistTask[],
+      ],
     });
+    setCreationPhase("type");
+    setCurrentStepIndex(0);
   };
 
-  const handleRemoveTask = (index: number) => {
+  const handleAddStep = () => {
     setFormData({
       ...formData,
-      tasks: formData.tasks.filter((_, i) => i !== index),
+      steps: [
+        ...formData.steps,
+        {
+          id: `step-${Date.now()}`,
+          title: "",
+          description: "",
+          tasks: [{ id: "1", title: "", status: "pending" as TaskStatus, estimatedTime: 5 }],
+        },
+      ],
     });
+    setCurrentStepIndex(formData.steps.length);
   };
 
-  const handleTaskChange = (
-    index: number,
+  const handleRemoveStep = (index: number) => {
+    setFormData({
+      ...formData,
+      steps: formData.steps.filter((_, i) => i !== index),
+    });
+    if (currentStepIndex >= formData.steps.length - 1) {
+      setCurrentStepIndex(Math.max(0, formData.steps.length - 2));
+    }
+  };
+
+  const handleAddTaskToStep = (stepIndex: number) => {
+    const updatedSteps = [...formData.steps];
+    updatedSteps[stepIndex].tasks.push({
+      id: `task-${Date.now()}`,
+      title: "",
+      status: "pending" as TaskStatus,
+      estimatedTime: 5,
+    });
+    setFormData({ ...formData, steps: updatedSteps });
+  };
+
+  const handleRemoveTaskFromStep = (stepIndex: number, taskIndex: number) => {
+    const updatedSteps = [...formData.steps];
+    updatedSteps[stepIndex].tasks = updatedSteps[stepIndex].tasks.filter(
+      (_, i) => i !== taskIndex
+    );
+    setFormData({ ...formData, steps: updatedSteps });
+  };
+
+  const handleUpdateStep = (stepIndex: number, field: string, value: string) => {
+    const updatedSteps = [...formData.steps];
+    updatedSteps[stepIndex] = { ...updatedSteps[stepIndex], [field]: value };
+    setFormData({ ...formData, steps: updatedSteps });
+  };
+
+  const handleUpdateTask = (
+    stepIndex: number,
+    taskIndex: number,
     field: string,
     value: string | number
   ) => {
-    const updated = [...formData.tasks];
-    updated[index] = { ...updated[index], [field]: value };
-    setFormData({ ...formData, tasks: updated });
+    const updatedSteps = [...formData.steps];
+    updatedSteps[stepIndex].tasks[taskIndex] = {
+      ...updatedSteps[stepIndex].tasks[taskIndex],
+      [field]: value,
+    };
+    setFormData({ ...formData, steps: updatedSteps });
   };
 
   const handleSaveChecklist = () => {
+    const checklistData: Checklist = {
+      id: showEditDialog?.id || `checklist-${Date.now()}`,
+      name: formData.name,
+      description: formData.description,
+      type: formData.type,
+      steps: formData.steps.map((s, idx) => ({
+        id: s.id,
+        title: s.title,
+        description: s.description,
+        tasks: s.tasks,
+        order: idx,
+      })),
+      createdAt: showEditDialog?.createdAt || new Date(),
+      updatedAt: new Date(),
+      isModel: false,
+    };
+
     if (showEditDialog) {
-      updateChecklist(showEditDialog.id, {
-        name: formData.name,
-        description: formData.description,
-        tasks: formData.tasks,
-      });
+      updateChecklist(showEditDialog.id, checklistData);
     } else {
-      addChecklist({
-        id: `checklist-${Date.now()}`,
-        name: formData.name,
-        description: formData.description,
-        tasks: formData.tasks,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        isModel: false,
-      });
+      addChecklist(checklistData);
     }
     resetForm();
     setShowEditDialog(null);
-    setShowNewDialog(false);
   };
 
   const handleEditChecklist = (checklist: Checklist) => {
     setFormData({
       name: checklist.name,
       description: checklist.description,
-      tasks: checklist.tasks,
+      type: checklist.type,
+      steps: checklist.steps.map((s) => ({
+        id: s.id,
+        title: s.title,
+        description: s.description,
+        tasks: s.tasks,
+      })),
     });
-    setCreationStep("info");
     setShowEditDialog(checklist);
+    setCreationPhase("info");
   };
 
   const handleCreateFromModel = (model: Checklist) => {
     setFormData({
       name: `${model.name} - Cópia`,
       description: model.description,
-      tasks: model.tasks.map((t) => ({ ...t, status: "pending" as const })),
+      type: model.type,
+      steps: model.steps.map((s) => ({
+        id: `step-${Date.now()}-${Math.random()}`,
+        title: s.title,
+        description: s.description,
+        tasks: s.tasks.map((t) => ({ ...t, status: "pending" as const })),
+      })),
     });
-    setShowNewDialog(true);
-    setCreationStep("review");
+    setCreationPhase("review");
     setActiveTab("new");
   };
 
-  const resetForm = () => {
-    setFormData({
-      name: "",
-      description: "",
-      tasks: [
-        { id: "1", title: "", status: "pending" as TaskStatus, estimatedTime: 5 },
-      ] as ChecklistTask[],
-    });
-    setCreationStep("info");
-  };
-
-  const handleNextStep = (nextStep: "info" | "tasks" | "review") => {
-    setCreationStep(nextStep);
-  };
+  const currentStep = formData.steps[currentStepIndex];
+  const isValidStep =
+    currentStep && currentStep.title && currentStep.tasks.every((t) => t.title);
+  const isValidChecklist =
+    formData.name &&
+    formData.type &&
+    formData.steps.length > 0 &&
+    formData.steps.every((s) => s.title && s.tasks.length > 0 && s.tasks.every((t) => t.title));
 
   return (
     <div className="min-h-full bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
@@ -178,12 +257,26 @@ export default function Gestor() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {userChecklists.map((checklist) => (
-                  <Card key={checklist.id} className="p-4 hover:shadow-md transition-shadow">
+                  <Card
+                    key={checklist.id}
+                    className="p-4 hover:shadow-md transition-shadow"
+                  >
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1">
-                        <h3 className="font-bold text-foreground">
-                          {checklist.name}
-                        </h3>
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-bold text-foreground">
+                            {checklist.name}
+                          </h3>
+                          <span
+                            className={`text-xs px-2 py-1 rounded-full font-medium ${
+                              checklist.type === "montagem"
+                                ? "bg-orange-100 text-orange-700"
+                                : "bg-blue-100 text-blue-700"
+                            }`}
+                          >
+                            {checklist.type === "montagem" ? "Montagem" : "Teste"}
+                          </span>
+                        </div>
                         <p className="text-sm text-muted-foreground mt-1">
                           {checklist.description}
                         </p>
@@ -192,28 +285,20 @@ export default function Gestor() {
 
                     <div className="mb-4 p-3 bg-gray-50 rounded-lg">
                       <p className="text-sm font-medium text-foreground mb-2">
-                        Tarefas: {checklist.tasks.length}
+                        Etapas: {checklist.steps.length}
                       </p>
-                      <div className="space-y-1">
-                        {checklist.tasks.slice(0, 3).map((task) => (
-                          <div key={task.id} className="flex items-center gap-2">
-                            <div
-                              className={`w-3 h-3 rounded-full ${
-                                task.status === "completed"
-                                  ? "bg-green-500"
-                                  : task.status === "in_progress"
-                                    ? "bg-blue-500"
-                                    : "bg-gray-300"
-                              }`}
-                            />
+                      <div className="space-y-2">
+                        {checklist.steps.slice(0, 3).map((step) => (
+                          <div key={step.id} className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-blue-500" />
                             <p className="text-xs text-muted-foreground truncate">
-                              {task.title}
+                              {step.title} ({step.tasks.length} tarefas)
                             </p>
                           </div>
                         ))}
-                        {checklist.tasks.length > 3 && (
+                        {checklist.steps.length > 3 && (
                           <p className="text-xs text-muted-foreground italic">
-                            +{checklist.tasks.length - 3} mais
+                            +{checklist.steps.length - 3} mais
                           </p>
                         )}
                       </div>
@@ -255,7 +340,18 @@ export default function Gestor() {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
-                      <h3 className="font-bold text-foreground">{model.name}</h3>
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-bold text-foreground">{model.name}</h3>
+                        <span
+                          className={`text-xs px-2 py-1 rounded-full font-medium ${
+                            model.type === "montagem"
+                              ? "bg-orange-100 text-orange-700"
+                              : "bg-blue-100 text-blue-700"
+                          }`}
+                        >
+                          {model.type === "montagem" ? "Montagem" : "Teste"}
+                        </span>
+                      </div>
                       <p className="text-sm text-muted-foreground mt-1">
                         {model.description}
                       </p>
@@ -264,20 +360,20 @@ export default function Gestor() {
 
                   <div className="mb-4 p-3 bg-blue-50 rounded-lg">
                     <p className="text-sm font-medium text-blue-900 mb-2">
-                      Tarefas: {model.tasks.length}
+                      Etapas: {model.steps.length}
                     </p>
                     <div className="space-y-1">
-                      {model.tasks.slice(0, 3).map((task) => (
-                        <div key={task.id} className="flex items-center gap-2">
+                      {model.steps.slice(0, 3).map((step) => (
+                        <div key={step.id} className="flex items-center gap-2">
                           <Check size={14} className="text-blue-500" />
                           <p className="text-xs text-blue-800 truncate">
-                            {task.title} ({task.estimatedTime}min)
+                            {step.title} ({step.tasks.length} tarefas)
                           </p>
                         </div>
                       ))}
-                      {model.tasks.length > 3 && (
+                      {model.steps.length > 3 && (
                         <p className="text-xs text-blue-700 italic">
-                          +{model.tasks.length - 3} mais
+                          +{model.steps.length - 3} mais
                         </p>
                       )}
                     </div>
@@ -298,260 +394,476 @@ export default function Gestor() {
           {/* New Checklist Tab */}
           <TabsContent value="new" className="mt-6">
             <Card className="p-6">
-              {/* Step Indicator */}
-              <div className="flex items-center justify-between mb-8 pb-6 border-b border-border">
-                <div className="flex items-center gap-4">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all ${creationStep === "info" || creationStep === "tasks" || creationStep === "review" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-600"}`}>
-                    1
-                  </div>
-                  <span className="text-sm font-medium">Informações</span>
-                </div>
-
-                <div className="flex-1 h-1 mx-4 bg-gray-200">
-                  <div className={`h-full transition-all ${creationStep === "tasks" || creationStep === "review" ? "w-full bg-blue-600" : "w-0"}`}></div>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all ${creationStep === "tasks" || creationStep === "review" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-600"}`}>
-                    2
-                  </div>
-                  <span className="text-sm font-medium">Tarefas</span>
-                </div>
-
-                <div className="flex-1 h-1 mx-4 bg-gray-200">
-                  <div className={`h-full transition-all ${creationStep === "review" ? "w-full bg-blue-600" : "w-0"}`}></div>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all ${creationStep === "review" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-600"}`}>
-                    3
-                  </div>
-                  <span className="text-sm font-medium">Revisar</span>
-                </div>
-              </div>
-
-              <div className="space-y-6">
-                {/* Step 1: Information */}
-                {creationStep === "info" && (
-                  <div className="space-y-6 animate-in fade-in-50 duration-300">
-                    <div>
-                      <label className="block text-sm font-medium text-foreground mb-2">
-                        Nome do Checklist *
-                      </label>
-                      <Input
-                        placeholder="ex: Montagem Motor XYZ-2000"
-                        value={formData.name}
-                        onChange={(e) =>
-                          setFormData({ ...formData, name: e.target.value })
-                        }
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-foreground mb-2">
-                        Descrição
-                      </label>
-                      <Textarea
-                        placeholder="Descrição do checklist..."
-                        value={formData.description}
-                        onChange={(e) =>
-                          setFormData({ ...formData, description: e.target.value })
-                        }
-                        className="h-24 resize-none"
-                      />
-                    </div>
-
-                    <div className="flex gap-3 pt-4 border-t border-border">
-                      <Button
-                        variant="outline"
+              {/* Phase 1: Select Type */}
+              {creationPhase === "type" && (
+                <div className="space-y-6 animate-in fade-in-50 duration-300">
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground mb-4">
+                      Qual tipo de checklist você deseja criar?
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <button
                         onClick={() => {
-                          resetForm();
-                          setShowEditDialog(null);
+                          setFormData({ ...formData, type: "montagem" });
+                          setCreationPhase("info");
                         }}
-                        className="flex-1"
+                        className="p-6 border-2 border-gray-200 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-all text-left group"
                       >
-                        Cancelar
-                      </Button>
-                      <Button
-                        onClick={() => handleNextStep("tasks")}
-                        disabled={!formData.name}
-                        className="flex-1 bg-blue-600 hover:bg-blue-700"
-                      >
-                        Próxima Etapa
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Step 2: Tasks */}
-                {creationStep === "tasks" && (
-                  <div className="space-y-6 animate-in fade-in-50 duration-300">
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <label className="block text-sm font-medium text-foreground">
-                          Tarefas * ({formData.tasks.length})
-                        </label>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={handleAddTask}
-                          className="gap-2"
-                        >
-                          <Plus size={14} />
-                          Adicionar Tarefa
-                        </Button>
-                      </div>
-
-                      <div className="space-y-3 max-h-96 overflow-y-auto">
-                        {formData.tasks.map((task, index) => (
-                          <div
-                            key={task.id}
-                            className="p-4 border border-border rounded-lg bg-white hover:shadow-sm transition-shadow"
-                          >
-                            <div className="flex items-start gap-3 mb-3">
-                              <div className="text-sm font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">
-                                #{index + 1}
-                              </div>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                              <div className="md:col-span-2">
-                                <label className="block text-xs font-medium text-muted-foreground mb-1">
-                                  Título da Tarefa
-                                </label>
-                                <Input
-                                  placeholder="ex: Instalar eixo principal"
-                                  value={task.title}
-                                  onChange={(e) =>
-                                    handleTaskChange(index, "title", e.target.value)
-                                  }
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-medium text-muted-foreground mb-1">
-                                  Tempo (min)
-                                </label>
-                                <Input
-                                  type="number"
-                                  min="1"
-                                  value={task.estimatedTime}
-                                  onChange={(e) =>
-                                    handleTaskChange(
-                                      index,
-                                      "estimatedTime",
-                                      Number(e.target.value)
-                                    )
-                                  }
-                                />
-                              </div>
-                            </div>
-
-                            {formData.tasks.length > 1 && (
-                              <div className="mt-3">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleRemoveTask(index)}
-                                  className="text-red-600 hover:bg-red-50"
-                                >
-                                  <X size={14} className="mr-1" />
-                                  Remover
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex gap-3 pt-4 border-t border-border">
-                      <Button
-                        variant="outline"
-                        onClick={() => handleNextStep("info")}
-                        className="flex-1"
-                      >
-                        Voltar
-                      </Button>
-                      <Button
-                        onClick={() => handleNextStep("review")}
-                        disabled={formData.tasks.some((t) => !t.title)}
-                        className="flex-1 bg-blue-600 hover:bg-blue-700"
-                      >
-                        Próxima Etapa
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Step 3: Review */}
-                {creationStep === "review" && (
-                  <div className="space-y-6 animate-in fade-in-50 duration-300">
-                    <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                      <h3 className="font-bold text-foreground mb-2">{formData.name}</h3>
-                      <p className="text-sm text-muted-foreground mb-3">{formData.description}</p>
-                      <div className="space-y-2">
-                        <p className="text-sm font-medium text-foreground">
-                          Tarefas ({formData.tasks.length}):
+                        <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">
+                          🔧
+                        </div>
+                        <h3 className="font-bold text-foreground mb-1">Montagem</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Para processos de montagem de produtos
                         </p>
-                        {formData.tasks.map((task, index) => (
-                          <div key={task.id} className="flex items-center gap-3 text-sm">
-                            <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs">
-                              {index + 1}
-                            </div>
-                            <span className="text-foreground font-medium flex-1">{task.title}</span>
-                            <span className="text-muted-foreground">{task.estimatedTime} min</span>
+                      </button>
+                      <button
+                        onClick={() => {
+                          setFormData({ ...formData, type: "teste" });
+                          setCreationPhase("info");
+                        }}
+                        className="p-6 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left group"
+                      >
+                        <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">
+                          ✓
+                        </div>
+                        <h3 className="font-bold text-foreground mb-1">Teste</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Para processos de teste e validação
+                        </p>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 pt-4 border-t border-border">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        resetForm();
+                        setShowEditDialog(null);
+                      }}
+                      className="flex-1"
+                    >
+                      Cancelar
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Phase 2: Basic Info */}
+              {creationPhase === "info" && (
+                <div className="space-y-6 animate-in fade-in-50 duration-300">
+                  <div>
+                    <div className="flex items-center gap-2 mb-4">
+                      <span
+                        className={`text-sm px-3 py-1 rounded-full font-medium ${
+                          formData.type === "montagem"
+                            ? "bg-orange-100 text-orange-700"
+                            : "bg-blue-100 text-blue-700"
+                        }`}
+                      >
+                        {formData.type === "montagem" ? "Montagem" : "Teste"}
+                      </span>
+                    </div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Nome do Checklist *
+                    </label>
+                    <Input
+                      placeholder="ex: Montagem Motor XYZ-2000"
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Descrição
+                    </label>
+                    <Textarea
+                      placeholder="Descrição do checklist..."
+                      value={formData.description}
+                      onChange={(e) =>
+                        setFormData({ ...formData, description: e.target.value })
+                      }
+                      className="h-24 resize-none"
+                    />
+                  </div>
+
+                  <div className="flex gap-3 pt-4 border-t border-border">
+                    <Button
+                      variant="outline"
+                      onClick={() => setCreationPhase("type")}
+                      className="flex-1"
+                    >
+                      Voltar
+                    </Button>
+                    <Button
+                      onClick={() => setCreationPhase("steps")}
+                      disabled={!formData.name}
+                      className="flex-1 bg-blue-600 hover:bg-blue-700"
+                    >
+                      Próxima Etapa
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Phase 3: Manage Steps and Tasks */}
+              {creationPhase === "steps" && (
+                <div className="space-y-6 animate-in fade-in-50 duration-300">
+                  <div>
+                    <h2 className="text-lg font-bold text-foreground mb-4">
+                      Etapas e Tarefas
+                    </h2>
+
+                    {/* Steps Navigation */}
+                    <div className="flex flex-wrap gap-2 mb-6">
+                      {formData.steps.map((step, idx) => (
+                        <button
+                          key={step.id}
+                          onClick={() => setCurrentStepIndex(idx)}
+                          className={`px-4 py-2 rounded-lg border-2 transition-all ${
+                            currentStepIndex === idx
+                              ? "border-blue-600 bg-blue-50 text-blue-700 font-medium"
+                              : "border-gray-200 hover:border-gray-300 text-gray-700"
+                          }`}
+                        >
+                          Etapa {idx + 1}
+                        </button>
+                      ))}
+                      <button
+                        onClick={handleAddStep}
+                        className="px-4 py-2 rounded-lg border-2 border-dashed border-gray-300 hover:border-blue-500 text-gray-600 hover:text-blue-600 transition-all font-medium"
+                      >
+                        <Plus size={16} className="inline mr-1" />
+                        Adicionar
+                      </button>
+                    </div>
+
+                    {/* Current Step Editor */}
+                    {currentStep && (
+                      <div className="border-2 border-gray-200 rounded-lg p-6 space-y-6 bg-white">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="text-lg font-bold text-foreground">
+                            Etapa {currentStepIndex + 1}
+                          </h3>
+                          {formData.steps.length > 1 && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleRemoveStep(currentStepIndex)}
+                              className="text-red-600 hover:bg-red-50"
+                            >
+                              <Trash2 size={14} />
+                            </Button>
+                          )}
+                        </div>
+
+                        <div className="space-y-4">
+                          <div>
+                            <label className="block text-sm font-medium text-foreground mb-2">
+                              Título da Etapa *
+                            </label>
+                            <Input
+                              placeholder="ex: Preparação, Montagem, Teste Final"
+                              value={currentStep.title}
+                              onChange={(e) =>
+                                handleUpdateStep(
+                                  currentStepIndex,
+                                  "title",
+                                  e.target.value
+                                )
+                              }
+                            />
                           </div>
-                        ))}
+
+                          <div>
+                            <label className="block text-sm font-medium text-foreground mb-2">
+                              Descrição da Etapa
+                            </label>
+                            <Textarea
+                              placeholder="Descrição do que deve ser feito nesta etapa..."
+                              value={currentStep.description}
+                              onChange={(e) =>
+                                handleUpdateStep(
+                                  currentStepIndex,
+                                  "description",
+                                  e.target.value
+                                )
+                              }
+                              className="h-20 resize-none"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Tasks in Step */}
+                        <div className="border-t border-gray-200 pt-6">
+                          <div className="flex items-center justify-between mb-4">
+                            <label className="block text-sm font-medium text-foreground">
+                              Tarefas * ({currentStep.tasks.length})
+                            </label>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleAddTaskToStep(currentStepIndex)}
+                              className="gap-2"
+                            >
+                              <Plus size={14} />
+                              Adicionar Tarefa
+                            </Button>
+                          </div>
+
+                          <div className="space-y-3 max-h-64 overflow-y-auto">
+                            {currentStep.tasks.map((task, taskIdx) => (
+                              <div
+                                key={task.id}
+                                className="p-4 border border-border rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
+                              >
+                                <div className="flex items-start gap-3 mb-3">
+                                  <div className="text-sm font-bold text-blue-600 bg-blue-100 px-2 py-1 rounded min-w-fit">
+                                    #{taskIdx + 1}
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                  <div className="md:col-span-2">
+                                    <Input
+                                      placeholder="Título da tarefa"
+                                      value={task.title}
+                                      onChange={(e) =>
+                                        handleUpdateTask(
+                                          currentStepIndex,
+                                          taskIdx,
+                                          "title",
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
+                                  <div>
+                                    <Input
+                                      type="number"
+                                      min="1"
+                                      placeholder="Tempo (min)"
+                                      value={task.estimatedTime}
+                                      onChange={(e) =>
+                                        handleUpdateTask(
+                                          currentStepIndex,
+                                          taskIdx,
+                                          "estimatedTime",
+                                          Number(e.target.value)
+                                        )
+                                      }
+                                    />
+                                  </div>
+                                </div>
+
+                                {currentStep.tasks.length > 1 && (
+                                  <div className="mt-3">
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() =>
+                                        handleRemoveTaskFromStep(
+                                          currentStepIndex,
+                                          taskIdx
+                                        )
+                                      }
+                                      className="text-red-600 hover:bg-red-50"
+                                    >
+                                      <X size={14} className="mr-1" />
+                                      Remover
+                                    </Button>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
                       </div>
-                      <div className="mt-3 p-2 bg-white rounded text-xs text-muted-foreground">
-                        Tempo total estimado: {formData.tasks.reduce((sum, t) => sum + t.estimatedTime, 0)} minutos
+                    )}
+                  </div>
+
+                  <div className="flex gap-3 pt-4 border-t border-border">
+                    <Button
+                      variant="outline"
+                      onClick={() => setCreationPhase("info")}
+                      className="flex-1"
+                    >
+                      Voltar
+                    </Button>
+                    <Button
+                      onClick={() => setCreationPhase("review")}
+                      disabled={!isValidChecklist}
+                      className="flex-1 bg-blue-600 hover:bg-blue-700"
+                    >
+                      Revisar
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Phase 4: Review */}
+              {creationPhase === "review" && (
+                <div className="space-y-6 animate-in fade-in-50 duration-300">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-lg border border-blue-200">
+                    <div className="flex items-start gap-3 mb-4">
+                      <div
+                        className={`text-2xl ${
+                          formData.type === "montagem" ? "text-orange-600" : "text-blue-600"
+                        }`}
+                      >
+                        {formData.type === "montagem" ? "🔧" : "✓"}
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-bold text-lg text-foreground">
+                          {formData.name}
+                        </h3>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {formData.description}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="flex gap-3 pt-4 border-t border-border">
-                      <Button
-                        variant="outline"
-                        onClick={() => handleNextStep("tasks")}
-                        className="flex-1"
-                      >
-                        Voltar
-                      </Button>
-                      <Button
-                        onClick={handleSaveChecklist}
-                        className="flex-1 bg-green-600 hover:bg-green-700"
-                      >
-                        {showEditDialog ? "Atualizar" : "Criar"} Checklist
-                      </Button>
+                    <div className="space-y-4">
+                      {formData.steps.map((step, stepIdx) => (
+                        <div
+                          key={step.id}
+                          className="bg-white p-4 rounded-lg border border-gray-200"
+                        >
+                          <h4 className="font-bold text-foreground mb-2">
+                            Etapa {stepIdx + 1}: {step.title}
+                          </h4>
+                          <p className="text-xs text-muted-foreground mb-3">
+                            {step.description}
+                          </p>
+                          <div className="space-y-2">
+                            {step.tasks.map((task, taskIdx) => (
+                              <div
+                                key={task.id}
+                                className="flex items-center gap-2 text-sm"
+                              >
+                                <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
+                                  {taskIdx + 1}
+                                </div>
+                                <span className="text-foreground font-medium flex-1">
+                                  {task.title}
+                                </span>
+                                <span className="text-muted-foreground text-xs">
+                                  {task.estimatedTime} min
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-4 p-3 bg-white rounded border border-blue-200">
+                      <p className="text-xs text-muted-foreground">
+                        Total de etapas: <span className="font-bold text-foreground">{formData.steps.length}</span>
+                        <br />
+                        Total de tarefas:{" "}
+                        <span className="font-bold text-foreground">
+                          {formData.steps.reduce((sum, s) => sum + s.tasks.length, 0)}
+                        </span>
+                        <br />
+                        Tempo estimado:{" "}
+                        <span className="font-bold text-foreground">
+                          {formData.steps.reduce(
+                            (sum, s) =>
+                              sum +
+                              s.tasks.reduce(
+                                (taskSum, t) => taskSum + (t.estimatedTime || 0),
+                                0
+                              ),
+                            0
+                          )}{" "}
+                          minutos
+                        </span>
+                      </p>
                     </div>
                   </div>
-                )}
-              </div>
+
+                  <div className="flex gap-3 pt-4 border-t border-border">
+                    <Button
+                      variant="outline"
+                      onClick={() => setCreationPhase("steps")}
+                      className="flex-1"
+                    >
+                      Voltar
+                    </Button>
+                    <Button
+                      onClick={handleSaveChecklist}
+                      className="flex-1 bg-green-600 hover:bg-green-700"
+                    >
+                      {showEditDialog ? "Atualizar" : "Criar"} Checklist
+                    </Button>
+                  </div>
+                </div>
+              )}
             </Card>
           </TabsContent>
         </Tabs>
       </div>
 
+      {/* Delete Confirmation Dialog */}
+      {showDeleteDialog && (
+        <AlertDialog
+          open={!!showDeleteDialog}
+          onOpenChange={(open) => {
+            if (!open) setShowDeleteDialog(null);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Deletar Checklist?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Esta ação não pode ser desfeita. O checklist será permanentemente removido.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="flex gap-3 justify-end">
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  deleteChecklist(showDeleteDialog);
+                  setShowDeleteDialog(null);
+                }}
+                className="bg-red-600 hover:bg-red-700"
+              >
+                Deletar
+              </AlertDialogAction>
+            </div>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+
       {/* Edit Dialog */}
       {showEditDialog && (
-        <Dialog open={!!showEditDialog} onOpenChange={(open) => {
-          if (!open) {
-            setShowEditDialog(null);
-            resetForm();
-          }
-        }}>
-          <DialogContent className="max-w-2xl">
+        <Dialog
+          open={!!showEditDialog}
+          onOpenChange={(open) => {
+            if (!open) {
+              setShowEditDialog(null);
+              resetForm();
+            }
+          }}
+        >
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Editar Checklist: {formData.name}</DialogTitle>
               <DialogDescription>
-                Atualize as informações e tarefas do checklist
+                Atualize as informações, etapas e tarefas do checklist
               </DialogDescription>
             </DialogHeader>
 
-            {/* Step 1: Edit Info */}
-            {creationStep === "info" && (
+            {/* Edit Info Phase */}
+            {creationPhase === "info" && (
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-2">
-                    Nome do Checklist *
+                    Nome
                   </label>
                   <Input
                     value={formData.name}
@@ -576,88 +888,157 @@ export default function Gestor() {
                   <Button variant="outline" onClick={() => setShowEditDialog(null)}>
                     Cancelar
                   </Button>
-                  <Button onClick={() => handleNextStep("tasks")} className="bg-blue-600">
-                    Editar Tarefas
+                  <Button
+                    onClick={() => setCreationPhase("steps")}
+                    className="bg-blue-600"
+                  >
+                    Editar Etapas
                   </Button>
                 </div>
               </div>
             )}
 
-            {/* Step 2: Edit Tasks */}
-            {creationStep === "tasks" && (
+            {/* Edit Steps Phase */}
+            {creationPhase === "steps" && (
               <div className="space-y-4">
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <label className="block text-sm font-medium text-foreground">
-                      Tarefas * ({formData.tasks.length})
-                    </label>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleAddTask}
-                      className="gap-2"
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {formData.steps.map((step, idx) => (
+                      <button
+                        key={step.id}
+                        onClick={() => setCurrentStepIndex(idx)}
+                        className={`px-3 py-1 rounded-lg border-2 text-sm transition-all ${
+                          currentStepIndex === idx
+                            ? "border-blue-600 bg-blue-50 text-blue-700 font-medium"
+                            : "border-gray-200 hover:border-gray-300"
+                        }`}
+                      >
+                        {step.title || `Etapa ${idx + 1}`}
+                      </button>
+                    ))}
+                    <button
+                      onClick={handleAddStep}
+                      className="px-3 py-1 rounded-lg border-2 border-dashed border-gray-300 hover:border-blue-500 text-gray-600 text-sm"
                     >
-                      <Plus size={14} />
+                      <Plus size={14} className="inline mr-1" />
                       Adicionar
-                    </Button>
+                    </button>
                   </div>
 
-                  <div className="space-y-2 max-h-64 overflow-y-auto">
-                    {formData.tasks.map((task, index) => (
-                      <div
-                        key={task.id}
-                        className="p-3 border border-border rounded-lg bg-white"
-                      >
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-                          <div className="md:col-span-2">
-                            <Input
-                              placeholder="Título da tarefa"
-                              value={task.title}
-                              onChange={(e) =>
-                                handleTaskChange(index, "title", e.target.value)
-                              }
-                              size={25}
-                            />
-                          </div>
-                          <div>
-                            <Input
-                              type="number"
-                              min="1"
-                              placeholder="Tempo (min)"
-                              value={task.estimatedTime}
-                              onChange={(e) =>
-                                handleTaskChange(
-                                  index,
-                                  "estimatedTime",
-                                  Number(e.target.value)
-                                )
-                              }
-                            />
-                          </div>
-                        </div>
-                        {formData.tasks.length > 1 && (
+                  {currentStep && (
+                    <div className="border-2 border-gray-200 rounded-lg p-4 space-y-4 bg-gray-50">
+                      <div>
+                        <label className="block text-sm font-medium mb-1">
+                          Título
+                        </label>
+                        <Input
+                          value={currentStep.title}
+                          onChange={(e) =>
+                            handleUpdateStep(
+                              currentStepIndex,
+                              "title",
+                              e.target.value
+                            )
+                          }
+                          size={25}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-1">
+                          Descrição
+                        </label>
+                        <Textarea
+                          value={currentStep.description}
+                          onChange={(e) =>
+                            handleUpdateStep(
+                              currentStepIndex,
+                              "description",
+                              e.target.value
+                            )
+                          }
+                          className="h-16 resize-none"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="block text-sm font-medium">
+                            Tarefas ({currentStep.tasks.length})
+                          </label>
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => handleRemoveTask(index)}
-                            className="w-full text-red-600 hover:bg-red-50"
+                            onClick={() =>
+                              handleAddTaskToStep(currentStepIndex)
+                            }
                           >
-                            <X size={14} className="mr-1" />
-                            Remover
+                            <Plus size={12} />
                           </Button>
-                        )}
+                        </div>
+
+                        <div className="space-y-2 max-h-48 overflow-y-auto">
+                          {currentStep.tasks.map((task, taskIdx) => (
+                            <div key={task.id} className="flex gap-2">
+                              <Input
+                                placeholder="Tarefa"
+                                value={task.title}
+                                onChange={(e) =>
+                                  handleUpdateTask(
+                                    currentStepIndex,
+                                    taskIdx,
+                                    "title",
+                                    e.target.value
+                                  )
+                                }
+                                className="flex-1"
+                              />
+                              <Input
+                                type="number"
+                                min="1"
+                                placeholder="Min"
+                                value={task.estimatedTime}
+                                onChange={(e) =>
+                                  handleUpdateTask(
+                                    currentStepIndex,
+                                    taskIdx,
+                                    "estimatedTime",
+                                    Number(e.target.value)
+                                  )
+                                }
+                                className="w-20"
+                              />
+                              {currentStep.tasks.length > 1 && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() =>
+                                    handleRemoveTaskFromStep(
+                                      currentStepIndex,
+                                      taskIdx
+                                    )
+                                  }
+                                  className="text-red-600"
+                                >
+                                  <X size={14} />
+                                </Button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  )}
                 </div>
+
                 <div className="flex gap-3 justify-end">
-                  <Button variant="outline" onClick={() => handleNextStep("info")}>
+                  <Button variant="outline" onClick={() => setCreationPhase("info")}>
                     Voltar
                   </Button>
                   <Button
                     onClick={handleSaveChecklist}
-                    disabled={!formData.name || formData.tasks.some((t) => !t.title)}
-                    className="bg-green-600 hover:bg-green-700"
+                    disabled={!isValidChecklist}
+                    className="bg-green-600"
                   >
                     Salvar Alterações
                   </Button>
@@ -666,34 +1047,6 @@ export default function Gestor() {
             )}
           </DialogContent>
         </Dialog>
-      )}
-
-      {/* Delete Confirmation Dialog */}
-      {showDeleteDialog && (
-        <AlertDialog open={!!showDeleteDialog} onOpenChange={(open) => {
-          if (!open) setShowDeleteDialog(null);
-        }}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Deletar Checklist?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Esta ação não pode ser desfeita. O checklist será permanentemente removido.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <div className="flex gap-3 justify-end">
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={() => {
-                  deleteChecklist(showDeleteDialog);
-                  setShowDeleteDialog(null);
-                }}
-                className="bg-red-600 hover:bg-red-700"
-              >
-                Deletar
-              </AlertDialogAction>
-            </div>
-          </AlertDialogContent>
-        </AlertDialog>
       )}
     </div>
   );
