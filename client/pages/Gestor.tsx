@@ -105,6 +105,7 @@ export default function Gestor() {
       description: checklist.description,
       tasks: checklist.tasks,
     });
+    setCreationStep("info");
     setShowEditDialog(checklist);
   };
 
